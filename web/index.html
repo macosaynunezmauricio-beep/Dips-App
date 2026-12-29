@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+  <title>Dips de Doña Conchy — Centro de Producción y Pedidos</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <!-- PRINT-ONLY CONTAINER (for 6 cm Labels & Monthly PDF Report) -->
+  <div id="printOnlyArea"></div>
+  <!-- PIN LOCK OVERLAY -->
+  <div id="pinOverlay" class="pin-overlay hidden">
+    <div class="pin-box">
+      <div class="brand-badge" style="margin:0 auto 10px; width:48px; height:48px; font-size:18px;">DC</div>
+      <h2 style="margin:0; font-size:18px;">Dips de Doña Conchy</h2>
+      <p id="pinPromptText" class="text-xs" style="color:#F3E2B8; margin:4px 0 0;">Ingresa tu PIN de 4 dígitos</p>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="pin-pad" id="pinPad">
+        <button type="button" class="pin-key" data-pk="1">1</button>
+        <button type="button" class="pin-key" data-pk="2">2</button>
+        <button type="button" class="pin-key" data-pk="3">3</button>
+        <button type="button" class="pin-key" data-pk="4">4</button>
+        <button type="button" class="pin-key" data-pk="5">5</button>
+        <button type="button" class="pin-key" data-pk="6">6</button>
+        <button type="button" class="pin-key" data-pk="7">7</button>
+        <button type="button" class="pin-key" data-pk="8">8</button>
+        <button type="button" class="pin-key" data-pk="9">9</button>
+        <button type="button" class="pin-key" data-pk="clr" style="font-size:13px;">Limpiar</button>
+        <button type="button" class="pin-key" data-pk="0">0</button>
+        <button type="button" class="pin-key" data-pk="del" style="font-size:13px;">Borrar</button>
+      </div>
+    </div>
+  </div>
+  <!-- MOTO DRIVER MODE OVERLAY -->
+  <div id="motoOverlay" class="moto-overlay hidden">
+    <div class="row-between mb-3">
+      <div>
+        <div style="font-size:12px; color:#FACC15; font-weight:800; text-transform:uppercase;">Modo Repartidor · Alto Contraste</div>
+        <div id="motoProgress" style="font-size:16px; font-weight:800;">Parada 1 de 1</div>
+      </div>
+      <button id="btnExitMoto" type="button" class="btn btn-sm" style="background:#333; color:#FFF; border:1px solid #666;">Salir</button>
+    </div>
+    <div id="motoCardBody" class="moto-card"></div>
+  </div>
+  <!-- MODO PUESTO / FERIA OVERLAY -->
+  <div id="posOverlay" class="pos-overlay hidden" role="dialog" aria-modal="true">
+    <div style="max-width:1120px; width:100%; margin:0 auto;" class="stack">
+      <div class="row-between card card-dark" style="padding:12px 16px;">
+        <div>
+          <div style="font-size:11px; color:#F3E2B8; font-weight:800; text-transform:uppercase;">Modo Puesto / Feria · Venta rápida en persona</div>
+          <h2 style="margin:2px 0 0; font-size:18px;">Caja rápida — Dips de Doña Conchy</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnPosCorteToggle" type="button" class="btn btn-sm btn-gold">Corte del puesto</button>
+          <button id="btnExitPos" type="button" class="btn btn-sm btn-ghost">Salir</button>
+        </div>
+      </div>
+      <div id="posMainPanel" class="pos-grid">
+        <div class="card stack">
+          <div class="section-title"><span>Toca sabor y tamaño para agregar al cobro</span><span class="text-xs muted">Sin registrar cliente</span></div>
+          <button id="btnPosCombo" type="button" class="pos-btn pos-btn-combo" style="min-height:60px;">
+            <span style="font-size:15px;">Kilo Combinado Surtido (4 sabores × 250 g)</span>
+            <span style="font-size:13px; color:#F3E2B8;">$200 · Incluye pan tostado</span>
+          </button>
+          <div id="posFlavorButtons" class="stack-sm"></div>
+        </div>
+        <div class="card stack">
+          <div class="row-between">
+            <div class="section-title" style="margin:0;"><span>Ticket actual</span></div>
+            <button id="btnPosClearCart" type="button" class="btn btn-xs btn-outline">Limpiar</button>
+          </div>
+          <div id="posCartList" class="stack-sm" style="min-height:90px;"></div>
+          <div class="card-tight" style="background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+            <div class="row-between"><span class="fw-bold">Total a cobrar:</span><strong id="posTotalDisplay" style="font-size:24px; color:var(--vino);">$0</strong></div>
+          </div>
+          <div class="seg-control" style="width:100%;">
+            <button id="posPayCash" type="button" class="seg-btn active" style="flex:1;">Efectivo</button>
+            <button id="posPayTransfer" type="button" class="seg-btn" style="flex:1;">Transferencia</button>
+          </div>
+          <div id="posCashWrap" class="stack-sm">
+            <div class="field">
+              <label for="posReceived">Recibido del cliente ($ MXN)</label>
+              <input id="posReceived" type="number" min="0" step="10" class="input" placeholder="Ej. 200" style="font-size:18px; font-weight:800;" />
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;" id="posQuickBills">
+              <button type="button" class="btn btn-xs btn-outline" data-bill="exact">Exacto</button>
+              <button type="button" class="btn btn-xs btn-outline" data-bill="50">$50</button>
+              <button type="button" class="btn btn-xs btn-outline" data-bill="100">$100</button>
+              <button type="button" class="btn btn-xs btn-outline" data-bill="200">$200</button>
+              <button type="button" class="btn btn-xs btn-outline" data-bill="500">$500</button>
+            </div>
+            <div id="posChangeBox" class="alert alert-ok" style="font-size:15px; font-weight:800;">Cambio a devolver: $0</div>
+          </div>
+          <button id="btnPosCompleteSale" type="button" class="btn btn-primary" style="min-height:52px; font-size:16px;">Cobrar y registrar venta</button>
+        </div>
+      </div>
+      <div id="posCortePanel" class="card stack hidden">
+        <div class="row-between">
+          <div>
+            <h3 style="margin:0; font-size:17px;">Corte del puesto (<span id="posCorteDate"></span>)</h3>
+            <p class="text-xs muted" style="margin:2px 0 0;">Resumen de ventas presenciales registradas hoy.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btnCopyPosCorte" type="button" class="btn btn-sm btn-wa">Copiar corte WA</button>
+            <button id="btnPrintPosCorte" type="button" class="btn btn-sm btn-outline">Imprimir corte</button>
+            <button id="btnPosBackToSale" type="button" class="btn btn-sm btn-primary">Volver a caja</button>
+          </div>
+        </div>
+        <div id="posCorteKpis" class="grid-4"></div>
+        <div id="posCorteBreakdown" class="stack-sm"></div>
+        <div id="posSalesList" class="stack-sm"></div>
+      </div>
+    </div>
+  </div>
+  <!-- 10. MODO KIOSCO / PANTALLA DE COCINA -->
+  <div id="kitchenOverlay" class="kitchen-overlay hidden" role="dialog" aria-modal="true" aria-label="Modo Kiosco Pantalla de Cocina">
+    <div class="row-between mb-3" style="flex-wrap:wrap; gap:10px;">
+      <div>
+        <div style="font-size:13px; color:#FACC15; font-weight:800; text-transform:uppercase;">Modo Kiosco · Pantalla de Cocina</div>
+        <h2 style="margin:2px 0 0; font-size:26px;">Pedidos por preparar — Dips de Doña Conchy</h2>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span id="kitchenCountBadge" style="font-size:18px; font-weight:900; background:#5C1A28; color:#FFF; padding:8px 14px; border-radius:12px;">0 pendientes</span>
+        <button id="btnExitKitchen" type="button" class="btn" style="background:#333; color:#FFF; border:2px solid #777; font-size:16px;">Salir</button>
+      </div>
+    </div>
+    <div class="kitchen-timer-box mb-3">
+      <div>
+        <div style="font-size:12px; color:#F3E2B8; font-weight:700; text-transform:uppercase;">Temporizador por lote</div>
+        <div id="kitchenClockDisplay" class="kitchen-clock">15:00</div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-sm btn-outline" style="color:#FFF; border-color:#666;" data-kt-min="10">10 min</button>
+        <button type="button" class="btn btn-sm btn-outline" style="color:#FFF; border-color:#666;" data-kt-min="15">15 min</button>
+        <button type="button" class="btn btn-sm btn-outline" style="color:#FFF; border-color:#666;" data-kt-min="20">20 min</button>
+        <button type="button" class="btn btn-sm btn-outline" style="color:#FFF; border-color:#666;" data-kt-min="30">30 min</button>
+        <button id="btnKitchenTimerStart" type="button" class="btn btn-ok" style="font-size:16px;">Iniciar / Pausar</button>
+        <button id="btnKitchenTimerReset" type="button" class="btn btn-outline" style="color:#FFF; border-color:#666;">Reiniciar</button>
+      </div>
+    </div>
+    <div id="kitchenOrdersGrid" class="kitchen-grid"></div>
+  </div>
+  <!-- TOPBAR (LIMPIA Y DESPEJADA) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge"><svg viewBox="0 0 64 60" aria-hidden="true"><path fill="#f8c56d" d="M33 20Q36 3 53 4Q49 19 33 20M29 19Q15 18 12 6Q26 5 29 19"/><path fill="#fff4df" d="M3 28Q30 13 61 28Q32 39 3 28M4 33Q32 43 60 33Q57 48 42 53H22Q7 48 4 33"/><path fill="#f8c56d" d="M21 55h22v3H21z"/></svg></div>
+        <div>
+          <h1>Dips de Doña Conchy</h1>
+          <p>Chenkú · Mérida</p>
+        </div>
+      </div>
+      <div class="global-search-wrap no-print" style="flex:1; max-width:340px;">
+        <input id="globalSearchInput" type="search" class="global-search-input" placeholder="Buscar pedidos, clientes o herramientas" aria-label="Buscador global" autocomplete="off" />
+        <div id="globalSearchDrop" class="global-search-drop hidden"></div>
+      </div>
+      <div class="topbar-actions">
+        <span id="autosaveStatus" class="autosave-pill" title="Estado sin conexión y respaldo local">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span id="offlineStatusText">Guardado</span>
+        </span>
+        <button id="btnUndo" type="button" class="btn btn-sm btn-ghost" title="Deshacer (Ctrl+Z)" disabled>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg> Deshacer
+        </button>
+        <!-- 8. CENTRO DE ALERTAS SILENCIOSO (SIN VENTANAS EMERGENTES) -->
+        <div class="silent-bell-wrap no-print">
+          <button id="btnSilentAlerts" type="button" class="btn btn-sm btn-ghost silent-bell-btn" title="Centro de alertas accionables" aria-label="Centro de alertas">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="silentAlertsBadge" class="silent-bell-badge hidden">0</span>
+          </button>
+          <div id="silentAlertsPopover" class="silent-alerts-popover hidden" role="region" aria-label="Centro de alertas">
+            <div class="row-between" style="margin-bottom:8px;">
+              <strong style="font-size:14px;">Centro de alertas</strong>
+              <button id="btnClearSilencedAlerts" type="button" class="btn btn-xs btn-outline">Restaurar</button>
+            </div>
+            <div id="silentAlertsBody"></div>
+          </div>
+        </div>
+        <details id="topbarMoreMenu" class="more-menu no-print">
+          <summary class="btn btn-sm btn-ghost">Más ▾</summary>
+          <div class="more-popover">
+            <div class="more-inline-row">
+              <span>Perfil activo</span>
+              <span id="activeRoleBadge" class="role-pill" style="background:var(--vino-soft); color:var(--vino); padding:2px 8px; border-radius:999px; font-weight:700;">Dueño</span>
+            </div>
+            <div class="more-sep"></div>
+            <button id="btnOpenDriverMode" type="button" class="more-item"><span>Modo Repartidor (PIN)</span><span class="text-xs muted">Ruta</span></button>
+            <button id="btnOpenKitchen" type="button" class="more-item"><span>Pantalla de Cocina</span><span class="text-xs muted">Kiosco</span></button>
+            <button id="btnOpenPos" type="button" class="more-item"><span>Modo Puesto / Feria</span><span class="text-xs muted">Rápido</span></button>
+            <button id="btnOpenNotif" type="button" class="more-item"><span>Recordatorios</span><span id="notifCountBadge" class="pill-badge pill-alert hidden">0</span></button>
+            <div class="more-sep"></div>
+            <button id="changeProfile" type="button" class="more-item hidden">Cambiar de perfil</button>
+            <button id="btnOpenBackup" type="button" class="more-item"><span>Seguridad, PIN y Respaldos</span></button>
+            <button id="btnExportCSV" type="button" class="more-item"><span>Exportar CSV</span></button>
+            <div class="more-sep"></div>
+            <button id="btnThemeToggle" type="button" class="more-item"><span>Modo claro / oscuro</span></button>
+            <button id="btnHighContrast" type="button" class="more-item" aria-pressed="false"><span>Alto contraste</span></button>
+            <button id="btnFontScale" type="button" class="more-item"><span>Tamaño de letra (A+)</span></button>
+            <button id="btnLangToggle" type="button" class="more-item"><span>Idioma: ES / EN</span></button>
+            <div class="more-sep"></div>
+            <button id="btnOpenHelp" type="button" class="more-item"><span>Manual y ayuda (?)</span></button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  <!-- MAIN NAVIGATION: FIJA CON MÁXIMO 5 SECCIONES PRINCIPALES -->
+  <nav class="nav-wrap no-print" aria-label="Secciones principales">
+    <div style="max-width:1240px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:0 16px;">
+      <div class="nav-tabs" id="mainNav" style="flex:1; padding:0;">
+        <button type="button" class="nav-tab active" data-view="hoy" data-group="hoy">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M5 12a7 7 0 0 0 14 0"/><path d="M8 6h8"/></svg>
+          Hoy <span id="navBadgeUnpaid" class="pill-badge">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="ruta" data-group="agenda">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+          Agenda y Ruta <span id="navBadgeRoute" class="pill-badge">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="inventario" data-group="inventario">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          Inventario <span id="navBadgeLowStock" class="pill-badge hidden">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="costos" data-group="finanzas">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Finanzas
+        </button>
+        <button type="button" class="nav-tab" data-view="clientes" data-group="clientes">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          Clientes <span id="navBadgeInactive" class="pill-badge hidden">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <!-- CONTEXTUAL SUB-NAV (SOLO VISIBLE EN SECCIONES AGRUPADAS · MÁX 2 TOQUES) -->
+  <div id="subNavBar" class="sub-nav-bar hidden no-print" aria-label="Subsecciones">
+    <div class="sub-nav-inner">
+      <!-- Grupo: Agenda y Ruta -->
+      <button type="button" class="sub-nav-btn" data-subgroup="agenda" data-subview="ruta">Ruta de hoy</button>
+      <button type="button" class="sub-nav-btn" data-subgroup="agenda" data-subview="calendario">Calendario y Recurrentes</button>
+      <button type="button" class="sub-nav-btn" data-subgroup="agenda" data-subview="temporada">Temporada <span id="navBadgeSeason" class="pill-badge">0</span></button>
+      <!-- Grupo: Finanzas -->
+      <button type="button" class="sub-nav-btn" data-subgroup="finanzas" data-subview="costos">Costos, Promos y Flujo</button>
+      <button type="button" class="sub-nav-btn" data-subgroup="finanzas" data-subview="historial">Historial, Pronóstico y Reportes</button>
+      <!-- Grupo: Clientes -->
+      <button type="button" class="sub-nav-btn" data-subgroup="clientes" data-subview="clientes">Clientes, CRM y Plantillas</button>
+      <button type="button" class="sub-nav-btn" data-subgroup="clientes" data-subview="catalogo">Catálogo público y QR</button>
+    </div>
+  </div>
+  <!-- CONFIRM MODAL -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box stack">
+      <h3 id="confirmTitle" style="margin:0; font-size:16px;">Confirmar acción</h3>
+      <p id="confirmMessage" class="text-sm muted" style="margin:0;"></p>
+      <div class="row-between" style="justify-content:flex-end;">
+        <button id="btnConfirmCancel" type="button" class="btn btn-outline">Cancelar</button>
+        <button id="btnConfirmOk" type="button" class="btn btn-danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
+  <!-- NOTIFICATIONS MODAL -->
+  <div id="notifModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box stack">
+      <div class="row-between">
+        <h3 style="margin:0; font-size:16px;">Resumen de inicio y recordatorios</h3>
+        <button id="btnCloseNotif" type="button" class="btn btn-sm btn-outline">Cerrar</button>
+      </div>
+      <div id="notifModalBody" class="stack-sm"></div>
+    </div>
+  </div>
+  <!-- SHAREABLE IMAGE REPORT MODAL -->
+  <div id="shareImgModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box stack">
+      <div class="row-between">
+        <h3 style="margin:0; font-size:16px;">Imagen resumen para WhatsApp</h3>
+        <button id="btnCloseShareImg" type="button" class="btn btn-sm btn-outline">Cerrar</button>
+      </div>
+      <canvas id="shareCanvas" width="800" height="920" style="width:100%; height:auto; border-radius:12px; border:1px solid var(--border);"></canvas>
+      <div class="row-between">
+        <button id="btnDownloadPng" type="button" class="btn btn-primary" style="flex:1;">Descargar imagen PNG</button>
+      </div>
+    </div>
+  </div>
+  <!-- LABELS 6 CM & QR PRINT MODAL -->
+  <div id="labelsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box stack" style="max-width:740px;">
+      <div class="row-between">
+        <h3 style="margin:0; font-size:16px;">Etiquetas imprimibles (6 cm y con QR)</h3>
+        <button id="btnCloseLabels" type="button" class="btn btn-sm btn-outline">Cerrar</button>
+      </div>
+      <div class="seg-control">
+        <button id="lblTabClassic" type="button" class="seg-btn active">Circulares 6 cm</button>
+        <button id="lblTabQR" type="button" class="seg-btn">Con QR por pedido / lote</button>
+      </div>
+      <div id="lblPanelClassic" class="stack-sm">
+        <p class="text-xs muted" style="margin:0;">Cantidad precargada según la producción del día. Incluye sabor, fecha de elaboración y "Mantener refrigerado".</p>
+        <div class="grid-4" id="labelQtyInputs"></div>
+        <div class="row-between">
+          <span id="labelsTotalPreview" class="text-xs fw-bold">0 etiquetas</span>
+          <button id="btnPrintLabelsSheet" type="button" class="btn btn-primary">Imprimir hoja 6 cm</button>
+        </div>
+        <div id="labelsPreviewWrap" style="max-height:260px; overflow-y:auto; border:1px solid var(--border); border-radius:12px; padding:10px; background:var(--surface-2);"></div>
+      </div>
+      <div id="lblPanelQR" class="stack-sm hidden">
+        <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+          <p class="text-xs muted" style="margin:0;">Cada QR incluye cliente, sabores, fecha de producción y caducidad (+14 días). Al escanearse abre el detalle.</p>
+          <div style="display:flex; gap:6px;">
+            <select id="qrLabelSource" class="select" style="width:auto; min-height:34px; font-size:12px;">
+              <option value="orders">Pedidos de hoy</option>
+              <option value="batches">Lotes activos</option>
+            </select>
+            <button id="btnPrintQRLabels" type="button" class="btn btn-sm btn-primary">Imprimir etiquetas QR</button>
+          </div>
+        </div>
+        <div id="qrLabelsPreviewGrid" class="qr-label-grid" style="max-height:320px; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+  <!-- 1. MODAL: CAPTURA DESDE FOTO O CAPTURA DE PANTALLA -->
+  <div id="photoCaptureModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box stack" style="max-width:780px;">
+      <div class="row-between">
+        <div>
+          <h3 style="margin:0; font-size:16px;">Capturar pedido desde foto o captura</h3>
+          <p class="text-xs muted" style="margin:2px 0 0;">Sube una foto de pedido en papel o captura de WhatsApp y edita los datos antes de guardar.</p>
+        </div>
+        <button id="btnClosePhotoCapture" type="button" class="btn btn-sm btn-outline">Cerrar</button>
+      </div>
+      <div class="photo-cap-grid">
+        <div class="stack-sm">
+          <div class="photo-preview-box" id="photoPreviewBox">
+            <span class="text-xs muted">Sube una foto o captura de pantalla</span>
+            <input id="inputOrderPhoto" type="file" accept="image/*" capture="environment" class="input" />
+          </div>
+          <div class="field">
+            <label for="photoQuickText">Texto visto en la imagen (opcional · detecta sabores solo)</label>
+            <textarea id="photoQuickText" class="textarea" style="min-height:66px;" placeholder="Ej. Doña Mary, 1 kilo de ajo y 2 de xcatik 250g para el miércoles, Pensiones"></textarea>
+          </div>
+          <button id="btnParsePhotoText" type="button" class="btn btn-sm btn-outline">Auto-llenar campos desde el texto</button>
+        </div>
+        <div class="stack-sm">
+          <div class="grid-2">
+            <div class="field"><label for="pcClient">Cliente *</label><input id="pcClient" type="text" class="input" placeholder="Nombre del cliente" /></div>
+            <div class="field"><label for="pcDate">Fecha de entrega</label><input id="pcDate" type="date" class="input" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="pcPhone">WhatsApp</label><input id="pcPhone" type="tel" class="input" placeholder="999 000 0000" /></div>
+            <div class="field"><label for="pcColonia">Colonia / Zona</label><input id="pcColonia" type="text" class="input" placeholder="Ej. Chenkú, Pensiones" /></div>
+          </div>
+          <div class="row-between">
+            <span class="text-xs fw-bold">Kilo combinado ($200)</span>
+            <input id="pcCombo" type="number" min="0" max="50" value="0" class="input" style="width:76px; text-align:center;" />
+          </div>
+          <div id="pcFlavorsGrid" class="stack-sm"></div>
+          <div class="row-between sub-divider" style="margin-top:6px;">
+            <strong id="pcTotalPreview" style="font-size:18px; color:var(--vino);">$0</strong>
+            <button id="btnSavePhotoOrder" type="button" class="btn btn-primary">Guardar pedido</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- 4. MODAL: DETALLE AL ESCANEAR QR DE ETIQUETA / LOTE -->
+  <div id="qrLabelDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box stack" style="max-width:440px;">
+      <div class="row-between">
+        <h3 style="margin:0; font-size:16px;">Detalle de etiqueta / lote</h3>
+        <button id="btnCloseQrDetail" type="button" class="btn btn-sm btn-outline">Cerrar</button>
+      </div>
+      <div id="qrLabelDetailBody" class="stack-sm"></div>
+    </div>
+  </div>
+  <!-- 3. OVERLAY: MODO REPARTIDOR CON PIN (SOLO RUTA, LLAMAR, COBRAR, ENTREGADO) -->
+  <div id="driverModeOverlay" class="driver-overlay hidden" role="dialog" aria-modal="true" aria-label="Modo Repartidor">
+    <div class="driver-shell">
+      <div class="driver-header">
+        <div>
+          <div class="text-xs" style="color:#F3E2B8; font-weight:700; text-transform:uppercase;">Modo Repartidor · Dips de Doña Conchy</div>
+          <h2 id="driverDateTitle" style="margin:2px 0 0; font-size:18px;">Ruta de entregas</h2>
+        </div>
+        <button id="btnExitDriverMode" type="button" class="btn btn-sm btn-gold">Salir (PIN Dueño)</button>
+      </div>
+      <div id="driverExitPinBox" class="card stack-sm hidden">
+        <div class="fw-bold text-sm">Ingresa PIN de Dueño (4 dígitos) para salir</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input id="driverExitPinInput" type="password" inputmode="numeric" maxlength="4" class="input" style="max-width:140px; text-align:center;" placeholder="••••" />
+          <button id="btnConfirmExitDriver" type="button" class="btn btn-sm btn-primary">Confirmar salida</button>
+          <button id="btnCancelExitDriver" type="button" class="btn btn-sm btn-outline">Cancelar</button>
+        </div>
+      </div>
+      <div id="driverPinGate" class="card stack">
+        <h3 style="margin:0; font-size:16px;">Acceso Repartidor con PIN</h3>
+        <p id="driverPinHint" class="text-xs muted" style="margin:0;">Ingresa el PIN de repartidor (4 dígitos) para ver únicamente tu ruta del día.</p>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input id="driverPinInput" type="password" inputmode="numeric" maxlength="4" class="input" style="max-width:160px; font-size:18px; letter-spacing:0.3em; text-align:center;" placeholder="••••" />
+          <button id="btnUnlockDriver" type="button" class="btn btn-primary">Entrar a ruta</button>
+        </div>
+        <div id="driverPinError" class="text-xs hidden" style="color:var(--danger); font-weight:700;"></div>
+      </div>
+      <div id="driverRouteContent" class="stack hidden">
+        <div class="row-between card" style="padding:12px 16px;">
+          <span id="driverSummaryLine" class="text-sm fw-bold">0 paradas pendientes</span>
+          <span id="driverCashLine" class="badge st-pendiente">Por cobrar: $0</span>
+        </div>
+        <div id="driverStopsList" class="stack"></div>
+      </div>
+    </div>
+  </div>
+  <!-- EDIT ORDER MODAL -->
+  <div id="editOrderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box stack">
+      <div class="row-between">
+        <h3 style="margin:0; font-size:16px;">Editar / completar pedido</h3>
+        <button id="btnCloseEditOrder" type="button" class="btn btn-sm btn-outline">Cerrar</button>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="eoClient">Cliente</label><input id="eoClient" type="text" class="input" /></div>
+        <div class="field"><label for="eoPhone">WhatsApp</label><input id="eoPhone" type="tel" class="input" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="eoColonia">Colonia</label><input id="eoColonia" type="text" class="input" /></div>
+        <div class="field"><label for="eoTime">Hora de entrega</label><input id="eoTime" type="time" class="input" /></div>
+      </div>
+      <div class="field"><label for="eoAddress">Dirección o referencia</label><input id="eoAddress" type="text" class="input" /></div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="eoZone">Zona</label>
+          <select id="eoZone" class="select">
+            <option value="Mérida (envío)">Mérida (envío)</option>
+            <option value="Recoge en Chenkú">Recoge en Chenkú</option>
+            <option value="Fuera de periférico / Caucel">Fuera de periférico / Caucel</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eoPayment">Forma de pago</label>
+          <select id="eoPayment" class="select">
+            <option value="">Por definir</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eoDeposit">Anticipo ($)</label>
+          <input id="eoDeposit" type="number" min="0" step="10" class="input" />
+        </div>
+      </div>
+      <div class="row-between" style="justify-content:flex-end;">
+        <button id="btnSaveEditOrder" type="button" class="btn btn-primary">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+  <!-- SECURITY & BACKUP MODAL -->
+  <div id="backupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box stack">
+      <div class="row-between">
+        <h3 style="margin:0; font-size:16px;">Seguridad, PIN y Respaldos</h3>
+        <button id="btnCloseBackup" type="button" class="btn btn-sm btn-outline">Cerrar</button>
+      </div>
+      <!-- Private pickup address (never published publicly) -->
+      <div class="card-tight stack-sm" style="background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+        <div class="fw-bold text-sm">Dirección privada para recogida en Chenkú</div>
+        <div class="text-xs muted">Solo se usa si haces clic en "Enviar dirección de recogida" por WhatsApp privado. Nunca aparece en el catálogo público ni en etiquetas.</div>
+        <div class="row-between">
+          <input id="inputPrivatePickupAddr" type="text" placeholder="Ej. Calle X #Y, Residencial del Norte (Chenkú)" class="input" style="min-height:38px; flex:1;" />
+          <button id="btnSavePickupAddr" type="button" class="btn btn-sm btn-primary">Guardar</button>
+        </div>
+      </div>
+      <!-- Optional 4-digit PIN -->
+      <div class="card-tight stack-sm" style="background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+        <div class="fw-bold text-sm">PIN opcional de 4 dígitos</div>
+        <div class="row-between">
+          <input id="inputNewPin" type="password" inputmode="numeric" maxlength="4" placeholder="Ej. 1234" class="input" style="max-width:140px; min-height:38px;" />
+          <div style="display:flex; gap:6px;">
+            <button id="btnSetPin" type="button" class="btn btn-sm btn-primary">Activar PIN</button>
+            <button id="btnRemovePin" type="button" class="btn btn-sm btn-outline">Quitar PIN</button>
+          </div>
+        </div>
+        <div id="pinStatusLabel" class="text-xs muted">PIN desactivado.</div>
+      </div>
+      <!-- 7. ROLES Y PERMISOS (COLAPSADO POR DEFECTO) -->
+      <details class="adv-details">
+        <summary><span>Perfiles, permisos y auditoría de cambios</span></summary>
+        <div class="stack-sm">
+          <div class="row-between">
+            <span class="text-xs muted">Perfil activo</span>
+            <select id="selectActiveRole" class="select" style="width:auto; min-height:34px; font-size:12px;" aria-label="Cambiar perfil activo">
+              <option value="dueno">Dueño (acceso total)</option>
+              <option value="produccion">Producción (cocina e inventario)</option>
+              <option value="repartidor">Repartidor (solo ruta)</option>
+            </select>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label for="pinDueno">PIN Dueño</label><input id="pinDueno" type="password" inputmode="numeric" maxlength="4" class="input" placeholder="4 dígitos" /></div>
+            <div class="field"><label for="pinProd">PIN Producción</label><input id="pinProd" type="password" inputmode="numeric" maxlength="4" class="input" placeholder="4 dígitos" /></div>
+            <div class="field"><label for="pinRep">PIN Repartidor</label><input id="pinRep" type="password" inputmode="numeric" maxlength="4" class="input" placeholder="4 dígitos" /></div>
+          </div>
+          <div class="row-between">
+            <button id="btnSaveRolePins" type="button" class="btn btn-sm btn-primary">Guardar PINs de roles</button>
+            <button id="btnLockNow" type="button" class="btn btn-sm btn-outline">Bloquear pantalla</button>
+          </div>
+          <div class="fw-bold text-xs mt-2">Registro de cambios recientes</div>
+          <div id="auditLogList" class="stack-sm" style="max-height:130px; overflow-y:auto;"></div>
+        </div>
+      </details>
+      <!-- 7. RESPALDO Y PORTABILIDAD + 8. COLA SIN CONEXIÓN -->
+      <div class="card-tight stack-sm" style="background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+        <div class="row-between">
+          <span class="fw-bold text-sm">Respaldo y estado sin conexión</span>
+          <span id="backupPendingBadge" class="badge st-en_preparacion">0 cambios en cola</span>
+        </div>
+        <div id="lastBackupDateLabel" class="text-xs muted">Último respaldo manual: Sin respaldo registrado</div>
+        <div class="row-between" style="gap:6px; flex-wrap:wrap;">
+          <button id="btnExportJSON" type="button" class="btn btn-sm btn-primary">Descargar respaldo JSON</button>
+          <button id="btnExportCSVModal" type="button" class="btn btn-sm btn-gold">Exportar CSV</button>
+<p class="text-xs muted">El respaldo incluye clientes y PIN. Guárdalo en un lugar privado.</p>
+        </div>
+        <div class="row-between" style="gap:8px; flex-wrap:wrap; margin-top:4px;">
+          <label for="backupReminderFreq" class="text-xs muted">Recordatorio automático de respaldo:</label>
+          <select id="backupReminderFreq" class="select" style="width:auto; min-height:34px; font-size:12px;">
+            <option value="1">Diario</option>
+            <option value="3">Cada 3 días</option>
+            <option value="7">Semanal</option>
+            <option value="0">Desactivado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inputImportJSON">Importar respaldo (.json con vista previa o .csv de pedidos)</label>
+          <input id="inputImportJSON" type="file" accept=".json,.csv,application/json,text/csv" class="input" />
+        </div>
+        <div id="importPreviewBox" class="hidden stack-sm sub-divider"></div>
+      </div>
+      <!-- Version History & Restore Point -->
+      <div class="card-tight stack-sm" style="background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+        <div class="row-between">
+          <div class="fw-bold text-sm">Historial de versiones y puntos de restauración</div>
+          <button id="btnSaveVersionNow" type="button" class="btn btn-xs btn-primary">Guardar punto ahora</button>
+        </div>
+        <div id="snapshotsList" class="stack-sm"></div>
+      </div>
+      <div class="card-tight text-xs muted" style="background:var(--surface-2); border-radius:12px;">
+        <strong>Atajos en computadora:</strong> Ctrl+Z (Deshacer) · Alt+1..8 (Pestañas) · Alt+N (Nuevo pedido) · Alt+C (Copiar resumen WA)
+      </div>
+      <!-- 7. AUDITORÍA Y CONFIABILIDAD -->
+      <div class="card-tight stack-sm" style="background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+        <div class="row-between">
+          <div class="fw-bold text-sm">Auditoría y confiabilidad del sistema</div>
+          <button id="btnVerifySystem" type="button" class="btn btn-xs btn-primary">Verificar sistema</button>
+        </div>
+        <div id="systemVerifyResults" class="stack-sm text-xs muted">Presiona "Verificar sistema" para auditar cálculos de totales, litros, cupo, lotes e inventario.</div>
+        <div class="row-between mt-2">
+          <span id="errorLogCount" class="text-xs muted">Errores registrados: 0</span>
+          <button id="btnRecoverSnapshot" type="button" class="btn btn-xs btn-outline">Recuperar último respaldo</button>
+        </div>
+      </div>
+      <div class="row-between">
+        <button id="btnClearDayFromModal" type="button" class="btn btn-sm btn-danger">Limpiar día actual</button>
+      </div>
+    </div>
+  </div>
+  <!-- 5. MANUAL, BUSCADOR DE FUNCIONES Y TOUR GUIADO MODAL -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Manual y buscador de funciones">
+    <div class="modal-box stack" style="max-width:640px;">
+      <div class="row-between">
+        <h3 style="margin:0; font-size:17px;">Ayuda, Manual y Buscador de Funciones</h3>
+        <div style="display:flex; gap:6px;">
+          <button id="btnStartTour" type="button" class="btn btn-xs btn-gold">Iniciar tour guiado</button>
+          <button id="btnCloseHelp" type="button" class="btn btn-xs btn-outline">Cerrar</button>
+        </div>
+      </div>
+      <div id="contextHelpBox" class="alert alert-info"></div>
+      <div class="field">
+        <label for="helpSearchInput">¿Qué necesitas hacer? (ej. "merma", "lote", "factura", "mayoreo", "QR", "plantilla")</label>
+        <input id="helpSearchInput" type="text" class="input" placeholder="Escribe una palabra clave para ir directo..." />
+      </div>
+      <div id="helpSearchResults" class="stack-sm" style="max-height:220px; overflow-y:auto;"></div>
+      <div class="card-tight stack-sm text-xs" style="background:var(--surface-2); border-radius:12px;">
+        <strong>Manual rápido de operación diaria:</strong>
+        <div>1. <strong>Hoy:</strong> Registra pedidos (o pégalos desde WhatsApp / díctalos por voz), revisa producción en litros e imprime etiquetas de 6 cm.</div>
+        <div>2. <strong>Cocina y Puesto:</strong> Usa <em>Cocina</em> en tablet/pantalla grande con temporizador y <em>Puesto</em> para cobro rápido en ferias con cambio automático.</div>
+        <div>3. <strong>Ruta y Calendario:</strong> Organiza paradas desde Chenkú, abre <em>Modo Repartidor</em> en moto y controla gasolina y recordatorios de 7 días.</div>
+        <div>4. <strong>Inventario y Costos:</strong> Controla recetario real, lotes FIFO (14 días), mermas, compras por proveedor, mayoreo, conciliación y reportes ejecutivos.</div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <main class="container main-pad">
+    <div id="tourBanner" class="tour-banner hidden no-print" role="region" aria-label="Tour guiado">
+      <div class="row-between">
+        <strong id="tourStepTitle" style="font-size:15px;">Bienvenido al Centro de Producción</strong>
+        <span id="tourStepCounter" class="badge" style="background:rgba(255,255,255,0.2); color:#FFF;">1 / 5</span>
+      </div>
+      <div id="tourStepText" class="text-xs" style="color:#F3E2B8;"></div>
+      <div class="row-between">
+        <button id="btnTourSkip" type="button" class="btn btn-xs btn-ghost">Omitir tour</button>
+        <div style="display:flex; gap:6px;">
+          <button id="btnTourPrev" type="button" class="btn btn-xs btn-ghost">Anterior</button>
+          <button id="btnTourNext" type="button" class="btn btn-xs btn-gold">Siguiente</button>
+        </div>
+      </div>
+    </div>
+    <!-- ==================== VIEW 1: HOY ==================== -->
+    <section id="view-hoy" class="view-section">
+      <!-- PULSO DEL DÍA (DATO ÚNICO, SIN REPETICIÓN) -->
+      <div id="storageNotice" class="alert alert-danger hidden" role="alert"></div>
+      <div class="dateLine no-print"><label for="activeDate" id="dateTitle"></label><button id="todayJump" class="btn btn-outline" type="button">Hoy</button>          <input id="activeDate" type="date" class="input" style="width:auto; min-height:36px; padding:5px 10px;" aria-label="Fecha activa" /></div>
+      <div id="dailyPulseBar" class="daily-pulse-bar no-print"></div>
+      <!-- ALERTAS IMPORTANTES DEL DÍA -->
+      <div id="hoyAlertsStack" class="stack-sm mb-3 no-print"></div>
+      <!-- BARRA DEL DÍA: MODO + FECHA + ACCIÓN PRINCIPAL -->
+      <div id="dayTools" class="row-between mb-3 no-print" style="gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div class="seg-control" role="tablist">
+            <button id="subTabOrders" type="button" class="seg-btn active">Pedidos (<span id="todayOrdersCount">0</span>)</button>
+            <button id="subTabQuick" type="button" class="seg-btn">Conteo rápido</button>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button id="btnToggleNewOrder" type="button" class="btn btn-sm btn-primary">+ Nuevo pedido</button>
+          <button id="pasteWA" type="button" class="btn btn-outline">Pegar WhatsApp</button>
+          <details id="hoyMoreMenu" class="more-menu">
+            <summary class="btn btn-sm btn-outline">Más ▾</summary>
+            <div class="more-popover">
+              <button id="btnOpenPhotoCapture" type="button" class="more-item"><span>Capturar desde foto / captura</span></button>
+              <button id="btnToggleVoiceCmd" type="button" class="more-item"><span>Comandos de voz</span></button>
+              <button id="btnToggleImporter" type="button" class="more-item"><span>Importar desde WhatsApp</span></button>
+              <button id="btnVoiceOrder" type="button" class="more-item"><span>Dictar pedido por voz</span></button>
+              <div class="more-sep"></div>
+              <button id="btnClearDay" type="button" class="more-item danger"><span>Limpiar día</span></button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="grid-main">
+        <!-- IZQUIERDA: PEDIDOS DE HOY (PRIMERO) + FORMULARIO DESPLEGABLE -->
+        <div class="stack no-print">
+          <!-- SUB-PANEL A: CONTEO RÁPIDO -->
+          <div id="panelQuick" class="stack hidden">
+            <div class="card card-hero">
+              <div class="row-between">
+                <div style="flex:1; min-width:200px;">
+                  <h2 style="margin:0 0 2px; font-size:16px;">Kilo combinado surtido ($200)</h2>
+                  <p class="text-xs" style="margin:0; color:#F5DCE1;">4 vasos de 250 g (1 de cada sabor = 1 L).</p>
+                </div>
+                <div class="stepper">
+                  <button id="btnQuickComboMinus" type="button" class="stepper-btn" aria-label="Restar kilo combinado">−</button>
+                  <input id="inputQuickCombo" type="number" min="0" max="999" value="0" class="stepper-input" aria-label="Kilos combinados" />
+                  <button id="btnQuickComboPlus" type="button" class="stepper-btn plus" aria-label="Sumar kilo combinado">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="row-between mb-2">
+                <div>
+                  <h2 style="margin:0; font-size:15px;">Piezas por sabor y tamaño</h2>
+                  <p class="text-xs muted" style="margin:2px 0 0;">Todos los tamaños incluyen pan tostado.</p>
+                </div>
+                <button id="btnDeductQuickInv" type="button" class="btn btn-sm btn-outline">Descontar inventario</button>
+              </div>
+              <div id="quickMatrix"></div>
+            </div>
+          </div>
+          <!-- SUB-PANEL B: PEDIDOS DE HOY -->
+          <div id="panelOrders" class="stack">
+            <!-- 2. COMANDOS DE VOZ CON CONFIRMACIÓN VISUAL (OCULTO POR DEFECTO, 2 TOQUES EN MÁS) -->
+            <div id="voiceCmdDrawer" class="card stack-sm hidden">
+              <div class="row-between">
+                <div>
+                  <span class="section-title" style="margin:0;">Comandos de voz</span>
+                  <p class="text-xs muted" style="margin:2px 0 0;">Habla o escribe una instrucción; siempre te pedirá confirmación visual antes de aplicar.</p>
+                </div>
+                <button id="btnCloseVoiceCmd" type="button" class="btn btn-xs btn-outline">Cerrar</button>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btnStartVoiceCmd" type="button" class="btn btn-sm btn-primary">Hablar comando</button>
+                <input id="txtVoiceCmdInput" type="text" class="input" style="flex:1; min-width:200px;" placeholder="Ej. agrega pedido de Doña Mary, un kilo de ajo para el miércoles" />
+                <button id="btnParseVoiceCmd" type="button" class="btn btn-sm btn-outline">Interpretar</button>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-xs btn-outline" data-vsample="agrega pedido de Doña Mary, un kilo de ajo para el miércoles">Ej: Agregar pedido</button>
+                <button type="button" class="btn btn-xs btn-outline" data-vsample="marca entregado el de Pedro">Ej: Marcar entregado</button>
+                <button type="button" class="btn btn-xs btn-outline" data-vsample="cuánto llevo vendido hoy">Ej: Consultar ventas</button>
+              </div>
+              <div id="voiceCmdPreview" class="hidden sub-divider stack-sm"></div>
+            </div>
+            <!-- Importador WhatsApp (oculto por defecto, 1 toque en Más) -->
+            <div id="importerWrap" class="card stack-sm hidden">
+              <div class="row-between">
+                <span class="section-title" style="margin:0;">Importar desde WhatsApp</span>
+                <button id="btnTrySampleWa" type="button" class="btn btn-xs btn-outline">Ejemplo real</button>
+              </div>
+              <textarea id="txtWaImport" class="textarea" placeholder="Pega el mensaje del cliente aquí..."></textarea>
+              <div class="row-between">
+                <button id="btnParseWa" type="button" class="btn btn-sm btn-primary">Detectar datos</button>
+              </div>
+              <div id="waParsePreview" class="hidden stack-sm sub-divider"></div>
+            </div>
+            <!-- Formulario Nuevo Pedido (oculto por defecto, 1 toque en + Nuevo pedido) -->
+            <div id="newOrderDrawer" class="card stack hidden">
+              <div class="row-between">
+                <div>
+                  <h2 style="margin:0; font-size:16px;">Nuevo pedido</h2>
+                  <p class="text-xs muted" style="margin:2px 0 0;">Agrega las cantidades y confirma la entrega.</p>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                  <button id="btnQuick1Combo" type="button" class="btn btn-xs btn-gold">+1 Kilo Comb.</button>
+                  <button id="btnQuickTopFlavor" type="button" class="btn btn-xs btn-outline">+1 Favorito 250g</button>
+                  <button id="btnResetOrderForm" type="button" class="btn btn-xs btn-outline">Limpiar</button>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field ac-wrap">
+                  <label for="fClient">Nombre del cliente</label>
+                  <input id="fClient" type="text" class="input" placeholder="Nombre o número automático" autocomplete="off" />
+                  <div id="acDropdownName" class="ac-list hidden"></div>
+                </div>
+                <div class="field ac-wrap">
+                  <label for="fPhone">WhatsApp (opcional)</label>
+                  <input id="fPhone" type="tel" class="input" placeholder="999 000 0000" autocomplete="off" />
+                  <div id="acDropdownPhone" class="ac-list hidden"></div>
+                </div>
+              </div>
+              <div class="row-between sub-divider" style="margin-top:4px;">
+                <div>
+                  <div class="fw-bold text-sm">Kilo combinado surtido (4 sabores)</div>
+                  <div class="text-xs muted">$200 · 4 vasos de 250 g</div>
+                </div>
+                <div class="stepper">
+                  <button id="btnFormComboMinus" type="button" class="stepper-btn">−</button>
+                  <input id="fCombo" type="number" min="0" max="99" value="0" class="stepper-input" />
+                  <button id="btnFormComboPlus" type="button" class="stepper-btn plus">+</button>
+                </div>
+              </div>
+              <div class="field">
+                      <label for="fZone">Zona de entrega</label>
+                      <select id="fZone" class="select">
+                        <option value="Mérida (envío)">Envío en Mérida</option>
+                        <option value="Recoge en Chenkú">Recoge en Chenkú</option>
+                        <option value="Fuera de periférico / Caucel">Fuera de periférico / Caucel</option>
+                      </select>
+                    </div>
+              <div id="orderFormFlavors" class="stack-sm"></div>
+              <div>
+                <button id="btnToggleDeliveryFields" type="button" class="btn btn-sm btn-outline" style="width:100%;">
+                  Datos de entrega, pago y anticipo (opcional)
+                </button>
+                <div id="deliveryFieldsWrap" class="stack mt-3 hidden">
+                  <div class="grid-3">
+                    <div class="field"><label for="fColonia">Colonia</label><input id="fColonia" type="text" class="input" placeholder="Ej. Chenkú, Pensiones..." /></div>
+                    <div class="field"><label for="fAddress">Dirección o referencia</label><input id="fAddress" type="text" class="input" placeholder="Calle, # o referencia" /></div>
+                    <div class="field"><label for="fTime">Hora entrega</label><input id="fTime" type="time" class="input" /></div>
+                  </div>
+                  <div class="grid-3">
+                    
+                    <div class="field">
+                      <label for="fPayment">Forma de pago</label>
+                      <select id="fPayment" class="select">
+                        <option value="">Por definir</option>
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Transferencia">Transferencia</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="fDeposit">Anticipo ($)</label>
+                      <input id="fDeposit" type="number" min="0" step="10" value="0" class="input" placeholder="0" />
+                    </div>
+                  </div>
+                  <div class="grid-3 mt-2">
+                    <div class="field">
+                      <label for="fChannel">Canal</label>
+                      <select id="fChannel" class="select">
+                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Facebook">Facebook</option>
+                        <option value="Marketplace">Marketplace</option>
+                        <option value="Referido">Referido</option>
+                        <option value="Puesto">Puesto / Feria</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="fInvoiceable">¿Factura?</label>
+                      <select id="fInvoiceable" class="select">
+                        <option value="no">No facturable</option>
+                        <option value="si">Sí — Facturable</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="fClientRFC">RFC / Razón social</label>
+                      <input id="fClientRFC" type="text" class="input" placeholder="Opcional" />
+                    </div>
+                  </div>
+                  <div class="grid-2 mt-2">
+                    <div class="field">
+                      <label for="fPayLink">Link de cobro</label>
+                      <input id="fPayLink" type="url" class="input" placeholder="https://mpago.la/..." />
+                    </div>
+                    <div class="field">
+                      <label for="fBranch">Punto de producción</label>
+                      <select id="fBranch" class="select">
+                        <option value="p1">Punto 1 — Chenkú (Principal)</option>
+                        <option value="p2">Punto 2 — Secundario</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="orderPromoPreview" class="alert alert-info hidden"></div>
+              <div id="orderValidationBox" class="hidden"></div>
+              <div id="orderDupWarning" class="alert alert-warn hidden"></div>
+              <div class="row-between sub-divider" style="margin-top:4px;">
+                <div>
+                  <span id="feeDetail" class="text-xs muted" style="display:block;">Total</span>
+                  <span id="fTotalPreview" style="font-size:22px; font-weight:800; color:var(--vino);">$0</span>
+                </div>
+                <button id="btnSaveOrder" type="button" class="btn btn-primary">Guardar pedido</button>
+              </div>
+            </div>
+            <!-- LISTA DE PEDIDOS DE HOY (SIEMPRE VISIBLE PRIMERO) -->
+            <div class="card stack">
+              <div class="row-between">
+                <h2 style="margin:0; font-size:16px;">Pedidos del día</h2>
+                <span id="unpaidBanner" class="badge st-pendiente">0 por cobrar ($0)</span>
+              </div>
+              <div id="filters" class="hidden"><button data-filter="all" class="active">Todos</button><button data-filter="pending">Por entregar</button><button data-filter="due">Por cobrar</button></div>
+              <div id="ordersList" class="stack-sm"></div>
+            </div>
+          </div>
+        </div>
+        <!-- DERECHA: INGRESO + PRODUCCIÓN PENDIENTE (PLANA, SIN REPETIR DATOS) -->
+        <aside class="stack sticky-panel">
+          <div class="card card-dark">
+            <div class="row-between" style="align-items:flex-start;">
+              <div>
+                <span class="text-xs" style="color:#F3E2B8; text-transform:uppercase; font-weight:600; letter-spacing:0.04em;">Ventas del día</span>
+                <div id="kpiRevenue" style="font-size:32px; font-weight:800; line-height:1.1; margin-top:4px;">$0</div>
+                <div id="kpiProfitLine" class="text-xs" style="color:#4ADE80; margin-top:4px;">Ganancia neta est.: $0</div>
+              </div>
+              <details class="more-menu no-print">
+                <summary class="btn btn-xs btn-ghost">Resumen ▾</summary>
+                <div class="more-popover">
+                  <button id="btnCopyDaySummary" type="button" class="more-item"><span>Copiar resumen WhatsApp</span></button>
+                  <button id="btnShareImgDay" type="button" class="more-item"><span>Descargar imagen resumen</span></button>
+                </div>
+              </details>
+            </div>
+            <!-- Sync spans ocultos (el dato ya vive en Pulso y Producción para no repetirlo) -->
+            <span id="kpiLiters" class="hidden">0 L</span>
+            <span id="kpiCups" class="hidden">0</span>
+            <span id="kpiBread" class="hidden">0</span>
+            <div class="corte-inline-strip">
+              <div class="corte-inline-item"><span>Efectivo</span><strong id="corteCash" style="color:#4ADE80;">$0</strong></div>
+              <div class="corte-inline-item"><span>Transferencia</span><strong id="corteTransfer" style="color:#38BDF8;">$0</strong></div>
+              <div class="corte-inline-item"><span>Por cobrar</span><strong id="cortePending" style="color:#FBBF24;">$0</strong></div>
+            </div>
+          </div>
+          <!-- Producción por sabor + Ingredientes (plano, sin tarjetas anidadas) -->
+          <div class="card stack-sm">
+            <div class="section-title">
+              <span>Producción del día</span>
+              <span id="badgeTotalLiters" class="badge" style="background:var(--vino-soft); color:var(--vino);">0.00 L</span>
+            </div>
+            <div id="outFlavors" class="stack-sm"></div>
+            <div class="sub-divider stack-sm">
+              <div class="row-between">
+                <span class="text-xs fw-bold muted">INGREDIENTES ESTIMADOS</span>
+                <span id="prepTimeEstimate" class="text-xs muted fw-bold">~0 min</span>
+              </div>
+              <div class="row-between text-sm">
+                <span>Philadelphia: <strong id="ingPhilaOut">0 barras</strong></span>
+                <span>Crema Lala: <strong id="ingLalaOut">0 L</strong></span>
+              </div>
+              <details class="no-print" style="margin-top:4px;">
+                <summary class="text-xs muted" style="cursor:pointer;">Ajustar rendimiento por litro</summary>
+                <div style="display:flex; gap:12px; margin-top:8px;" class="text-xs muted">
+                  <label>Phila: <input id="prodPhilaRate" type="number" step="0.1" min="0" style="width:52px; text-align:center; border:1px solid var(--border); border-radius:6px; background:var(--surface); padding:2px;" /></label>
+                  <label>Lala (L): <input id="prodLalaRate" type="number" step="0.05" min="0" style="width:52px; text-align:center; border:1px solid var(--border); border-radius:6px; background:var(--surface); padding:2px;" /></label>
+                </div>
+              </details>
+            </div>
+          </div>
+          <!-- Checklist de producción -->
+          <div class="card stack-sm">
+            <div class="section-title">
+              <span>Checklist de cocina</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span id="checklistPctBadge" class="badge st-entregado">0%</span>
+                <details class="more-menu no-print">
+                  <summary class="btn btn-xs btn-outline">Más ▾</summary>
+                  <div class="more-popover">
+                    <button id="btnCopyProd" type="button" class="more-item"><span>Copiar lista de producción</span></button>
+                    <button id="btnPrintProd" type="button" class="more-item"><span>Imprimir checklist</span></button>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <div class="bar-track"><div id="checklistBar" class="bar-fill" style="width:0%; background:var(--ok);"></div></div>
+            <div id="prepOrderTip" class="text-xs muted"></div>
+            <div id="prodChecklist" class="stack-sm"></div>
+          </div>
+          <!-- Vasos, tapas, pan y etiquetas (plano, sin tarjetas anidadas) -->
+          <div class="card stack-sm">
+            <div class="section-title">
+              <span>Vasos, tapas y etiquetas</span>
+              <button id="btnOpenLabels" type="button" class="btn btn-xs btn-outline no-print">Etiquetas 6 cm</button>
+            </div>
+            <div class="size-strip">
+              <div class="size-strip-cell"><div class="lbl">250 g</div><div class="prc">$50</div><div id="outCup250" class="cnt">0</div></div>
+              <div class="size-strip-cell"><div class="lbl">1/2 kg</div><div class="prc">$100</div><div id="outCup500" class="cnt">0</div></div>
+              <div class="size-strip-cell"><div class="lbl">1 kg</div><div class="prc">$200</div><div id="outCup1000" class="cnt">0</div></div>
+            </div>
+            <div class="row-between" style="padding:4px 0;">
+              <span class="text-sm">Tapas Jaguar compartidas</span>
+              <strong id="outLids" style="font-size:17px; color:var(--vino);">0</strong>
+            </div>
+            <div class="row-between sub-divider" style="margin-top:4px; padding-top:10px;">
+              <div>
+                <div class="text-sm fw-bold">Pan tostado</div>
+                <div id="breadRuleHint" class="text-xs muted">1 porción c/250 g</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <strong id="outBread" style="font-size:17px; color:var(--vino);">0</strong>
+                <div class="no-print" style="display:flex; gap:4px;">
+                  <button id="btnBread250" type="button" class="btn btn-xs btn-primary">250g</button>
+                  <button id="btnBreadCup" type="button" class="btn btn-xs btn-outline">Vaso</button>
+                </div>
+              </div>
+            </div>
+            <div class="sub-divider" style="margin-top:4px; padding-top:10px;">
+              <div class="text-xs fw-bold muted mb-2">ETIQUETAS 6 CM (<span id="badgeTotalLabels">0</span>)</div>
+              <div id="outLabels" class="grid-2" style="gap:6px;"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <!-- ==================== VIEW 2: RUTA INTELIGENTE + MODO REPARTIDOR ==================== -->
+    <section id="view-ruta" class="view-section hidden stack">
+      <div class="card card-dark stack-sm">
+        <div class="row-between">
+          <div>
+            <span class="text-xs fw-bold" style="color:#F3E2B8; text-transform:uppercase;">Ruta inteligente desde Chenkú, Mérida</span>
+            <h2 id="routeDateTitle" style="margin:3px 0 0; font-size:19px;">Entregas del día</h2>
+            <button id="btnOpenDriverFromRoute" type="button" class="btn btn-xs btn-gold mt-2 no-print">Abrir Modo Repartidor (PIN)</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <button id="btnStartMotoMode" type="button" class="btn btn-sm btn-gold">Modo Repartidor (Moto)</button>
+            <button id="btnPrintRouteSheet" type="button" class="btn btn-sm btn-ghost">Hoja de ruta imprimible</button>
+            <div class="seg-control" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2);">
+              <button id="btnRouteSmart" type="button" class="seg-btn active" style="color:#FFF;">Zona + hora</button>
+              <button id="btnRouteTime" type="button" class="seg-btn" style="color:#DDD;">Solo hora</button>
+            </div>
+            <label class="text-xs" style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input id="chkShowPickupInRoute" type="checkbox" /> Incluir recogidas
+            </label>
+          </div>
+        </div>
+        <div class="grid-4" style="margin-top:8px;">
+          <div class="kpi-box"><span class="k-lbl">Paradas / Piezas</span><span id="routeStopsPieces" class="k-val">0 / 0</span></div>
+          <div class="kpi-box"><span class="k-lbl">Ruta est.</span><span id="routeDistTime" class="k-val" style="color:#F3E2B8;">0 km · 0 min</span></div>
+          <div class="kpi-box"><span class="k-lbl">Efectivo por cobrar</span><span id="routeCashDue" class="k-val" style="color:#FBBF24;">$0</span></div>
+          <div class="kpi-box"><span class="k-lbl">Transf. pagadas</span><span id="routeTransPaid" class="k-val" style="color:#4ADE80;">$0</span></div>
+        </div>
+      </div>
+      <div id="routeList" class="stack"></div>
+      <!-- 7. CONTROL DE RUTA Y GASOLINA (COLAPSADO POR DEFECTO) -->
+      <details class="adv-details">
+        <summary><span>Control de ruta, gasolina y ganancia por zona</span></summary>
+        <div class="stack">
+        <div class="row-between">
+          <p class="text-xs muted" style="margin:0;">Registra km reales de la ruta del día y revisa tu costo de entrega por pedido.</p>
+          <span id="routeGasPerOrderBadge" class="badge st-en_ruta">Costo/entrega: $0</span>
+        </div>
+        <div class="grid-4">
+          <div class="field"><label for="gasKmInput">Km recorridos hoy</label><input id="gasKmInput" type="number" min="0" step="0.5" class="input" /></div>
+          <div class="field"><label for="gasPriceInput">Precio gasolina ($/L)</label><input id="gasPriceInput" type="number" min="1" step="0.5" class="input" /></div>
+          <div class="field"><label for="gasKmLInput">Rendimiento moto (km/L)</label><input id="gasKmLInput" type="number" min="5" step="1" class="input" /></div>
+          <div class="field" style="display:flex; align-items:flex-end;"><button id="btnSaveRouteGas" type="button" class="btn btn-primary" style="width:100%;">Guardar km del día</button></div>
+        </div>
+        <div class="grid-3" id="routeGasKpis"></div>
+        <div class="section-title mt-2"><span>Ganancia neta por zona después de reparto (histórico)</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Zona</th><th>Pedidos</th><th>Ingreso</th><th>Costo dips</th><th>Envíos cobrados</th><th>Gasolina est.</th><th>Ganancia neta</th></tr></thead>
+            <tbody id="zoneProfitTableBody"></tbody>
+          </table>
+        </div>
+        </div>
+      </details>
+    </section>
+    <!-- ==================== VIEW 3: CALENDARIO Y RECURRENTES ==================== -->
+    <section id="view-calendario" class="view-section hidden stack">
+      <div class="row-between">
+        <div class="seg-control">
+          <button id="calSubMonth" type="button" class="seg-btn active">Vista mensual</button>
+          <button id="calSubWeek" type="button" class="seg-btn">Vista semanal</button>
+          <button id="calSubRecur" type="button" class="seg-btn">Pedidos recurrentes</button>
+          <button id="calSubRem" type="button" class="seg-btn">7 días y Recordatorios</button>
+        </div>
+        <div id="calMonthNav" class="row-between" style="gap:6px;">
+          <button id="btnCalPrev" type="button" class="btn btn-sm btn-outline">Anterior</button>
+          <strong id="calMonthTitle" class="text-sm" style="min-width:130px; text-align:center;"></strong>
+          <button id="btnCalNext" type="button" class="btn btn-sm btn-outline">Siguiente</button>
+        </div>
+      </div>
+      <!-- 7. AGENDA DE PRODUCCIÓN SEMANAL (DRAG & DROP + DÍAS DE CIERRE) -->
+      <div id="panelWeeklyAgenda" class="card stack hidden">
+        <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+          <div>
+            <div class="section-title" style="margin:0;">Agenda semanal de producción</div>
+            <p class="text-xs muted" style="margin:2px 0 0;">Arrastra un pedido a otro día para reprogramarlo (o usa "Mover" en celular). Marca días de cierre en cada columna.</p>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button id="btnWeekPrev" type="button" class="btn btn-xs btn-outline">◀ Sem. ant.</button>
+            <strong id="weekRangeTitle" class="text-xs" style="min-width:140px; text-align:center;"></strong>
+            <button id="btnWeekNext" type="button" class="btn btn-xs btn-outline">Sem. sig. ▶</button>
+          </div>
+        </div>
+        <div id="weekAgendaGrid" class="week-agenda-grid"></div>
+      </div>
+      <!-- Calendar View -->
+      <div id="panelCalGrid" class="card stack-sm">
+        <div class="row-between text-xs muted">
+          <span>Toca un día para abrir sus pedidos. Usa el botón en la esquina del día para marcarlo cerrado.</span>
+          <label>Aviso alta carga desde (pzas): <input id="inputHeavyThreshold" type="number" min="5" max="200" style="width:56px; text-align:center; border:1px solid var(--border); border-radius:6px; padding:2px; background:var(--surface-2);" /></label>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-head">Dom</div><div class="cal-head">Lun</div><div class="cal-head">Mar</div>
+          <div class="cal-head">Mié</div><div class="cal-head">Jue</div><div class="cal-head">Vie</div><div class="cal-head">Sáb</div>
+        </div>
+        <div id="calCells" class="cal-grid"></div>
+      </div>
+      <!-- Recurring Weekly Orders -->
+      <div id="panelRecurring" class="hidden stack">
+        <div class="card stack">
+          <div class="section-title"><span>Programar pedido semanal recurrente</span></div>
+          <div class="grid-3">
+            <div class="field"><label for="rcClient">Cliente *</label><input id="rcClient" type="text" class="input" placeholder="Ej. Ana López" /></div>
+            <div class="field">
+              <label for="rcDay">Día de la semana</label>
+              <select id="rcDay" class="select">
+                <option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option>
+                <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rcPack">Pedido habitual</label>
+              <select id="rcPack" class="select">
+                <option value="combo1">1 Kilo combinado ($200)</option>
+                <option value="combo2">2 Kilos combinados ($400)</option>
+                <option value="xcatik1k">1 kg Chile Xcatik ($200)</option>
+                <option value="queso1k">1 kg Queso de bola ($200)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label for="rcPhone">WhatsApp</label><input id="rcPhone" type="tel" class="input" placeholder="999 000 0000" /></div>
+            <div class="field"><label for="rcColonia">Colonia</label><input id="rcColonia" type="text" class="input" placeholder="Colonia" /></div>
+            <div class="field">
+              <label for="rcPayment">Pago</label>
+              <select id="rcPayment" class="select"><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option></select>
+            </div>
+          </div>
+          <div class="row-between">
+            <button id="btnGenerateRecurToday" type="button" class="btn btn-sm btn-outline">Generar recurrentes de hoy ahora</button>
+            <button id="btnAddRecurring" type="button" class="btn btn-primary">Guardar regla semanal</button>
+          </div>
+        </div>
+        <div id="recurringList" class="stack-sm"></div>
+      </div>
+      <!-- 8. CALENDARIO PRÓXIMOS 7 DÍAS Y RECORDATORIOS PROGRAMABLES -->
+      <div id="panelCalReminders" class="hidden stack">
+        <div class="card stack">
+          <div class="section-title"><span>Programar recordatorio del negocio</span></div>
+          <div class="grid-4">
+            <div class="field">
+              <label for="remCat">Tipo</label>
+              <select id="remCat" class="select">
+                <option value="Comprar insumos">Comprar insumos</option>
+                <option value="Cerrar cupo">Cerrar cupo</option>
+                <option value="Publicar en Facebook">Publicar en Facebook</option>
+                <option value="Cobrar pendientes">Cobrar pendientes</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="field"><label for="remDate">Fecha</label><input id="remDate" type="date" class="input" /></div>
+            <div class="field"><label for="remTime">Hora</label><input id="remTime" type="time" class="input" value="09:00" /></div>
+            <div class="field"><label for="remText">Detalle</label><input id="remText" type="text" class="input" placeholder="Ej. Comprar xcatik y Philadelphia" /></div>
+          </div>
+          <div class="row-between" style="justify-content:flex-end;">
+            <button id="btnAddReminder" type="button" class="btn btn-primary">Guardar recordatorio</button>
+          </div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Agenda integrada: Próximos 7 días (pedidos, entregas y recordatorios)</span></div>
+          <div id="next7DaysAgenda" class="stack-sm"></div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== VIEW 4: TEMPORADA Y CUPO ==================== -->
+    <section id="view-temporada" class="view-section hidden stack">
+      <div class="card card-hero stack">
+        <div class="row-between">
+          <div>
+            <span class="badge" style="background:#C59B43; color:#2E0C14;">MODO TEMPORADA</span>
+            <h2 id="seasonTitleDisplay" style="margin:6px 0 2px; font-size:19px;">Año Nuevo 2026</h2>
+            <p id="seasonDatesDisplay" class="text-xs" style="margin:0; color:#F3E2B8;"></p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button id="btnShareImgSeason" type="button" class="btn btn-sm btn-ghost">Imagen resumen</button>
+            <button id="btnCopySeasonReminder" type="button" class="btn btn-sm btn-wa">Recordatorio WA</button>
+            <button id="btnCopySeasonSummary" type="button" class="btn btn-sm btn-gold">Copiar producción</button>
+          </div>
+        </div>
+        <div>
+          <div class="row-between text-xs fw-bold mb-2">
+            <span id="seasonCupoText">0 / 60 piezas ocupadas</span>
+            <span id="seasonCupoPct">0%</span>
+          </div>
+          <div class="bar-track" style="height:14px; background:rgba(255,255,255,0.2);">
+            <div id="seasonCupoBar" class="bar-fill" style="width:0%; background:#C59B43;"></div>
+          </div>
+        </div>
+        <div id="season80Alert" class="alert alert-warn hidden">
+          <span>Aviso: el cupo superó el 80%. Quedan pocas piezas disponibles antes de cerrar pedidos.</span>
+        </div>
+        <div id="seasonClosedAlert" class="alert alert-danger hidden">
+          <span>CUPO CERRADO (100%). Se alcanzó el límite máximo de piezas de esta temporada.</span>
+        </div>
+        <div id="seasonForecastLine" class="text-xs" style="color:#F3E2B8; background:rgba(255,255,255,0.1); padding:8px 10px; border-radius:10px;"></div>
+      </div>
+      <!-- 2. TEMPORADAS COMPLETAS (PLANTILLAS PRECARGADAS EDITABLES) -->
+      <div class="card stack-sm">
+        <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+          <div>
+            <div class="section-title" style="margin:0;">Plantillas de temporada listas</div>
+            <p class="text-xs muted" style="margin:2px 0 0;">Carga fechas, cierre, cupo, texto de publicación y mensaje de reactivación con un toque (todo editable).</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs btn-gold" data-stpl="anio_nuevo">🎆 Año Nuevo</button>
+            <button type="button" class="btn btn-xs btn-outline" data-stpl="reyes">👑 Reyes</button>
+            <button type="button" class="btn btn-xs btn-outline" data-stpl="san_valentin">💘 San Valentín</button>
+            <button type="button" class="btn btn-xs btn-outline" data-stpl="madres">💐 Día de las Madres</button>
+            <button type="button" class="btn btn-xs btn-outline" data-stpl="posadas">🎄 Posadas</button>
+          </div>
+        </div>
+        <div class="grid-2 mt-2">
+          <div class="field">
+            <label for="seasonPostText">Texto listo para publicar (FB / Estados WA)</label>
+            <textarea id="seasonPostText" class="textarea" style="min-height:86px;"></textarea>
+            <button id="btnCopySeasonPost" type="button" class="btn btn-xs btn-outline mt-1">Copiar publicación</button>
+          </div>
+          <div class="field">
+            <label for="seasonReactText">Mensaje de reactivación para clientes</label>
+            <textarea id="seasonReactText" class="textarea" style="min-height:86px;"></textarea>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <button id="btnCopySeasonReact" type="button" class="btn btn-xs btn-outline">Copiar mensaje</button>
+              <button id="btnSendSeasonToCamp" type="button" class="btn btn-xs btn-primary">Usar en Campañas</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 3. CONTROL DE CUPO EN VIVO POR DÍA Y SABOR + LISTA DE ESPERA -->
+      <div class="card stack">
+        <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+          <div>
+            <div class="section-title" style="margin:0;">Semáforo de cupo en vivo por sabor (fecha activa)</div>
+            <p class="text-xs muted" style="margin:2px 0 0;">Ajusta el tope diario por sabor en línea. Si un sabor se llena, te sugiere sabores disponibles o lista de espera.</p>
+          </div>
+          <span id="liveQuotaDateBadge" class="badge st-en_preparacion">Hoy</span>
+        </div>
+        <div id="liveFlavorQuotaGrid" class="semaforo-grid"></div>
+        <div id="liveQuotaSuggestion" class="alert alert-warn hidden"></div>
+        <div class="sub-divider stack-sm">
+          <div class="row-between">
+            <strong class="text-sm">Lista de espera (con aviso automático al liberarse lugar)</strong>
+            <span id="waitlistCountBadge" class="badge">0 en espera</span>
+          </div>
+          <div class="grid-4">
+            <div class="field"><label for="wlClient">Cliente</label><input id="wlClient" type="text" class="input" placeholder="Nombre" /></div>
+            <div class="field"><label for="wlPhone">WhatsApp</label><input id="wlPhone" type="tel" class="input" placeholder="999 000 0000" /></div>
+            <div class="field">
+              <label for="wlFlavor">Sabor deseado</label>
+              <select id="wlFlavor" class="select">
+                <option value="ajo">Ajo</option>
+                <option value="xcatik">Chile Xcatik</option>
+                <option value="chipotle">Chipotle</option>
+                <option value="queso">Queso de bola</option>
+              </select>
+            </div>
+            <div class="field"><label for="wlQty">Piezas (250 g)</label><div style="display:flex; gap:6px;"><input id="wlQty" type="number" min="1" value="2" class="input" style="width:68px;" /><button id="btnAddWaitlist" type="button" class="btn btn-sm btn-primary" style="flex:1;">Anotar</button></div></div>
+          </div>
+          <div id="waitlistItems" class="stack-sm"></div>
+        </div>
+      </div>
+      <details class="adv-details">
+        <summary><span>Configurar temporada y cupo</span></summary>
+        <div class="grid-4">
+          <div class="field"><label for="sName">Nombre de campaña</label><input id="sName" type="text" class="input" /></div>
+          <div class="field"><label for="sDeadline">Cierre de pedidos</label><input id="sDeadline" type="date" class="input" /></div>
+          <div class="field"><label for="sDelivery">Fecha única de entrega</label><input id="sDelivery" type="date" class="input" /></div>
+          <div class="field"><label for="sMaxPieces">Cupo máximo (piezas)</label><input id="sMaxPieces" type="number" min="1" max="5000" class="input" /></div>
+        </div>
+      </details>
+      <div class="grid-main">
+        <div class="stack">
+          <div class="card stack">
+            <h3 style="margin:0; font-size:15px;">Agregar pedido a la temporada</h3>
+            <div class="grid-2">
+              <div class="field"><label for="sfClient">Cliente *</label><input id="sfClient" type="text" class="input" placeholder="Nombre del cliente" /></div>
+              <div class="field"><label for="sfPhone">WhatsApp</label><input id="sfPhone" type="tel" class="input" placeholder="999 000 0000" /></div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label for="sfColonia">Colonia</label><input id="sfColonia" type="text" class="input" placeholder="Colonia" /></div>
+              <div class="field">
+                <label for="sfZone">Zona</label>
+                <select id="sfZone" class="select">
+                  <option value="Mérida (envío)">Mérida (envío)</option>
+                  <option value="Recoge en Chenkú">Recoge en Chenkú</option>
+                  <option value="Fuera de periférico / Caucel">Fuera de periférico / Caucel</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sfPayment">Pago</label>
+                <select id="sfPayment" class="select"><option value="">Por definir</option><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option></select>
+              </div>
+            </div>
+            <div class="row-between card-tight" style="background:var(--dorado-soft); border:1px solid var(--dorado); border-radius:12px;">
+              <div><div class="fw-bold text-sm">Kilo combinado surtido (4 sabores)</div><div class="text-xs muted">$200 · 4 vasos de 250 g</div></div>
+              <div class="stepper">
+                <button id="btnSComboMinus" type="button" class="stepper-btn">−</button>
+                <input id="sfCombo" type="number" min="0" max="99" value="0" class="stepper-input" />
+                <button id="btnSComboPlus" type="button" class="stepper-btn plus">+</button>
+              </div>
+            </div>
+            <div id="seasonFormFlavors" class="stack-sm"></div>
+            <div id="seasonValidationBox" class="hidden"></div>
+            <div class="row-between">
+              <div><span class="text-xs muted" style="display:block;">Total pedido</span><span id="sfTotalPreview" style="font-size:20px; font-weight:800; color:var(--vino);">$0</span></div>
+              <button id="btnSaveSeasonOrder" type="button" class="btn btn-primary">Guardar en temporada</button>
+            </div>
+          </div>
+          <div class="card stack">
+            <div class="row-between"><h3 style="margin:0; font-size:15px;">Pedidos de la temporada</h3><span id="seasonOrdersCount" class="badge st-en_preparacion">0 pedidos</span></div>
+            <div id="seasonOrdersList" class="stack-sm"></div>
+          </div>
+        </div>
+        <aside class="stack sticky-panel">
+          <div class="card stack-sm">
+            <div class="section-title"><span>Producción total de temporada</span></div>
+            <div id="seasonSummaryBox" class="stack-sm"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <!-- ==================== VIEW 5: HISTORIAL, PRONÓSTICO Y BITÁCORA ==================== -->
+    <section id="view-historial" class="view-section hidden stack">
+      <div class="seg-control">
+        <button id="histSubStats" type="button" class="seg-btn active">Estadísticas y Meta</button>
+        <button id="histSubForecast" type="button" class="seg-btn">Pronóstico de demanda</button>
+        <button id="histSubJournal" type="button" class="seg-btn">Bitácora del negocio</button>
+        <button id="histSubAdv" type="button" class="seg-btn">Análisis avanzado</button>
+        <button id="histSubExec" type="button" class="seg-btn">Mapa y Ejecutivo</button>
+        <button id="histSubComp" type="button" class="seg-btn">Comparativas</button>
+      </div>
+      <!-- 5. COMPARATIVAS (SEMANA, MES, TEMPORADA) -->
+      <div id="panelHistComp" class="hidden stack">
+        <div class="card stack">
+          <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+            <div>
+              <div class="section-title" style="margin:0;">Comparativas de desempeño</div>
+              <p class="text-xs muted" style="margin:2px 0 0;">Compara ventas, piezas, ticket promedio, merma y ganancia neta contra el periodo anterior.</p>
+            </div>
+            <div class="seg-control">
+              <button type="button" class="seg-btn active" data-compmode="week">Semana vs. anterior</button>
+              <button type="button" class="seg-btn" data-compmode="month">Mes vs. anterior</button>
+              <button type="button" class="seg-btn" data-compmode="season">Temporada vs. anterior</button>
+            </div>
+          </div>
+          <div id="compKpiCards" class="grid-3"></div>
+          <div id="compBarsChart" class="stack-sm sub-divider"></div>
+        </div>
+      </div>
+      <div id="panelHistStats" class="stack">
+      <div class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <div class="section-title" style="margin:0;"><span>Meta de ingresos mensual</span></div>
+            <div id="goalStatusText" class="text-xs muted mt-2"></div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <label class="text-xs fw-bold">Meta ($): <input id="inputMonthlyGoal" type="number" step="500" min="500" class="input" style="width:105px; min-height:36px; padding:4px 8px; display:inline-block;" /></label>
+            <button id="btnPrintMonthlyPDF" type="button" class="btn btn-sm btn-primary">Reporte mensual PDF</button>
+          </div>
+        </div>
+        <div class="bar-track" style="height:12px;"><div id="monthlyGoalBar" class="bar-fill" style="width:0%; background:var(--vino);"></div></div>
+        <div id="goalsDashboardStrip" class="grid-4 mt-2"></div>
+      </div>
+      <div class="row-between">
+        <div class="seg-control">
+          <button id="btnRangeWeek" type="button" class="seg-btn active">Semana (7 días)</button>
+          <button id="btnRangeMonth" type="button" class="seg-btn">Mes (30 días)</button>
+        </div>
+        <span id="statsComparisonBadge" class="badge st-entregado">vs semana anterior: —</span>
+      </div>
+      <div class="grid-4" id="statsKpis"></div>
+      <div class="card stack-sm">
+        <div class="section-title"><span>Ingresos y ganancia por día (MXN)</span><span id="chartRangeLabel" class="text-xs muted"></span></div>
+        <div id="revenueChartWrap" style="width:100%; overflow-x:auto;"></div>
+      </div>
+      <div class="card stack-sm">
+        <div class="section-title"><span>Días guardados</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Pedidos</th><th>Piezas</th><th>Litros</th><th>Ingreso</th><th>Ganancia</th><th>Acciones</th></tr></thead>
+            <tbody id="savedDaysBody"></tbody>
+          </table>
+        </div>
+      </div>
+      </div><!-- end panelHistStats -->
+      <!-- 3. PRONÓSTICO DE DEMANDA -->
+      <div id="panelHistForecast" class="hidden stack">
+        <div class="card card-dark stack-sm">
+          <div class="row-between">
+            <div>
+              <span class="text-xs fw-bold" style="color:#F3E2B8; text-transform:uppercase;">Pronóstico basado en tu historial real</span>
+              <h2 style="margin:3px 0 0; font-size:18px;">Demanda estimada y sugerencia de producción</h2>
+            </div>
+            <span id="forecastBasisBadge" class="badge" style="background:rgba(255,255,255,0.16); color:#FFF;">—</span>
+          </div>
+          <div id="forecastSeasonBox" class="alert alert-info" style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.25); color:#FFF;"></div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Predicción por día con calendario local (posadas, Año Nuevo, Reyes, quincenas, puentes) y clima</span></div>
+          <div class="grid-3">
+            <div class="field"><label for="fcTargetDate">Fecha a pronosticar</label><input id="fcTargetDate" type="date" class="input" /></div>
+            <div class="field">
+              <label for="fcTargetWeather">Clima esperado</label>
+              <select id="fcTargetWeather" class="select">
+                <option value="soleado">Soleado / normal (100%)</option>
+                <option value="calor">Calor extremo (+5%)</option>
+                <option value="nublado">Nublado (−5%)</option>
+                <option value="norte">Norte / viento (−15%)</option>
+                <option value="lluvia">Lluvia / tormenta (−22%)</option>
+              </select>
+            </div>
+            <div class="field"><label>Factor calendario detectado</label><div id="fcCalendarFactorBox" class="input" style="background:var(--surface-2); font-weight:700; display:flex; align-items:center;">Normal (×1.00)</div></div>
+          </div>
+          <div id="fcGapAlertBox" class="alert hidden"></div>
+        </div>
+        <div class="grid-2">
+          <div class="card stack-sm">
+            <div class="section-title"><span>Estimado para fecha elegida vs. planeado</span><span id="forecastTmrwDate" class="text-xs muted"></span></div>
+            <div id="forecastTomorrowBody" class="stack-sm"></div>
+          </div>
+          <div class="card stack-sm">
+            <div class="section-title"><span>Estimado para el fin de semana (Sáb + Dom)</span></div>
+            <div id="forecastWeekendBody" class="stack-sm"></div>
+          </div>
+        </div>
+      </div>
+      <!-- 11. BITÁCORA DEL NEGOCIO -->
+      <div id="panelHistJournal" class="hidden stack">
+        <div class="card stack">
+          <div class="row-between">
+            <div class="section-title" style="margin:0;"><span>Bitácora del día</span></div>
+            <input id="journalDate" type="date" class="input" style="max-width:170px; min-height:36px;" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="journalWeather">Clima del día</label>
+              <select id="journalWeather" class="select">
+                <option value="soleado">Soleado / normal</option>
+                <option value="calor">Calor extremo</option>
+                <option value="nublado">Nublado</option>
+                <option value="lluvia">Lluvia / tormenta</option>
+                <option value="norte">Norte / viento fuerte</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="journalEvent">Evento o fecha especial</label>
+              <input id="journalEvent" type="text" class="input" placeholder="Ej. Quincena, partido, feria, puente..." />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="journalWorked">¿Qué funcionó bien hoy?</label><textarea id="journalWorked" class="textarea" rows="2" placeholder="Ej. Publicar foto del kilo combinado a las 4 pm..."></textarea></div>
+            <div class="field"><label for="journalDidnt">¿Qué no funcionó o mejorar?</label><textarea id="journalDidnt" class="textarea" rows="2" placeholder="Ej. Nos faltó xcatik en la tarde..."></textarea></div>
+          </div>
+          <div class="row-between" style="justify-content:flex-end;">
+            <button id="btnSaveJournal" type="button" class="btn btn-primary">Guardar nota en bitácora</button>
+          </div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Patrones: Clima vs. Ventas reales</span></div>
+          <div id="journalPatternsGrid" class="grid-3"></div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Historial de bitácora cruzado con ventas</span></div>
+          <div id="journalHistoryList" class="stack-sm"></div>
+        </div>
+      </div>
+      <!-- 9. ANÁLISIS AVANZADO -->
+      <div id="panelHistAdv" class="hidden stack">
+        <div class="grid-3" id="advTopCards"></div>
+        <div class="grid-2">
+          <div class="card stack-sm">
+            <div class="section-title"><span>Pedidos por día de la semana y hora pico</span></div>
+            <div id="advWeekdayBars" class="stack-sm"></div>
+            <div id="advPeakHourBox" class="alert alert-info mt-2"></div>
+          </div>
+          <div class="card stack-sm">
+            <div class="section-title"><span>Efecto de promociones (antes vs. durante)</span></div>
+            <div id="advPromoEffectBox" class="stack-sm"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card stack-sm">
+            <div class="section-title"><span>Colonias que más compran y ticket promedio</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Colonia</th><th>Pedidos</th><th>Total</th><th>Ticket prom.</th></tr></thead>
+                <tbody id="advColoniasBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card stack-sm">
+            <div class="section-title"><span>Clientes nuevos y rentabilidad por canal</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Canal</th><th>Pedidos</th><th>Clientes</th><th>Ingreso</th><th>Ganancia neta</th></tr></thead>
+                <tbody id="advChannelsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 2. MAPA DE DEMANDA (MÉRIDA) + 9. REPORTE EJECUTIVO -->
+      <div id="panelHistExec" class="hidden stack">
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <div class="section-title" style="margin:0;"><span>Mapa de demanda en Mérida por zona (calor de pedidos)</span></div>
+              <p class="text-xs muted" style="margin:2px 0 0;">Identifica dónde piden más, tu ticket promedio y zonas sin cobertura para enfocar publicaciones.</p>
+            </div>
+            <span id="heatUncoveredBadge" class="badge st-pendiente">Zonas sin cobertura: 0</span>
+          </div>
+          <div id="meridaHeatGrid" class="heat-grid"></div>
+        </div>
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <div class="section-title" style="margin:0;"><span>Reporte ejecutivo de 1 página</span></div>
+              <p class="text-xs muted" style="margin:2px 0 0;">Resumen integral con recomendaciones automáticas basadas en tus datos.</p>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select id="execRangeSelect" class="select" style="width:auto; min-height:36px;">
+                <option value="7">Semanal (7 días)</option>
+                <option value="30">Mensual (30 días)</option>
+              </select>
+              <button id="btnCopyExecWA" type="button" class="btn btn-sm btn-wa">Copiar WA</button>
+              <button id="btnPrintExecReport" type="button" class="btn btn-sm btn-primary">Imprimir 1 página</button>
+            </div>
+          </div>
+          <div id="execKpiGrid" class="grid-4"></div>
+          <div class="card-tight stack-sm" style="background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+            <div class="fw-bold text-sm">Recomendaciones automáticas basadas en tus datos</div>
+            <div id="execRecsList" class="stack-sm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== VIEW 6: INVENTARIO, COMPRAS Y MERMAS ==================== -->
+    <section id="view-inventario" class="view-section hidden stack">
+      <div class="seg-control">
+        <button id="invSubStock" type="button" class="seg-btn active">Existencias</button>
+        <button id="invSubShop" type="button" class="seg-btn">Compras inteligentes</button>
+        <button id="invSubWaste" type="button" class="seg-btn">Mermas <span id="badgeWasteAlert" class="pill-badge pill-alert hidden">!</span></button>
+        <button id="invSubLots" type="button" class="seg-btn">Lotes y Calidad <span id="badgeLotExpiry" class="pill-badge pill-alert hidden">!</span></button>
+        <button id="invSubSupp" type="button" class="seg-btn">Proveedores</button>
+        <button id="invSubMulti" type="button" class="seg-btn">Multi-Punto</button>
+      </div>
+      <div id="panelInvStock" class="stack">
+      <div id="shoppingListCard" class="card stack-sm hidden" style="border-color:var(--danger);">
+        <div class="row-between">
+          <div class="section-title" style="margin:0; color:var(--danger);"><span>Lista de compras sugerida (bajo mínimo)</span></div>
+          <button id="btnCopyShopping" type="button" class="btn btn-sm btn-danger">Copiar lista</button>
+        </div>
+        <div id="shoppingListItems" class="stack-sm"></div>
+      </div>
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0; font-size:16px;">Existencias de insumos</h2>
+            <p class="text-xs muted" style="margin:2px 0 0;">Se descuenta automáticamente al registrar pedidos.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <label class="text-xs">Phila (barras/L): <input id="invPhilaPerL" type="number" step="0.1" min="0" class="input" style="width:66px; min-height:34px; padding:4px 6px; display:inline-block;" /></label>
+            <label class="text-xs">Lala (L/L): <input id="invLalaPerL" type="number" step="0.05" min="0" class="input" style="width:66px; min-height:34px; padding:4px 6px; display:inline-block;" /></label>
+          </div>
+        </div>
+        <div id="inventoryList" class="stack-sm"></div>
+      </div>
+      <div class="card stack">
+        <div class="section-title"><span>Existencias de ingredientes del recetario (g / ml / pza)</span><span class="text-xs muted">Descuento automático al producir</span></div>
+        <div id="ingredientStockList" class="stack-sm"></div>
+      </div>
+      </div><!-- end panelInvStock -->
+      <!-- 4. LISTA DE COMPRAS INTELIGENTE -->
+      <div id="panelInvShop" class="hidden stack">
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <div class="section-title" style="margin:0;"><span>Lista de compras inteligente por proveedor</span></div>
+              <p class="text-xs muted" style="margin:2px 0 0;">Calcula faltantes según tu producción planeada e inventario actual.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <select id="shopHorizon" class="select" style="width:auto; min-height:36px;">
+                <option value="today">Producción de hoy</option>
+                <option value="tomorrow">Producción de mañana</option>
+                <option value="3days">Próximos 3 días</option>
+                <option value="season">Temporada activa</option>
+              </select>
+              <button id="btnCopySmartShop" type="button" class="btn btn-sm btn-wa">Copiar para WhatsApp</button>
+            </div>
+          </div>
+          <div id="smartShopSummary" class="grid-4"></div>
+          <div id="smartShopGroups" class="stack"></div>
+        </div>
+      </div>
+      <!-- 2. MERMAS Y DESPERDICIO -->
+      <div id="panelInvWaste" class="hidden stack">
+        <div id="waste5PctAlert" class="alert alert-danger hidden"></div>
+        <div class="grid-3" id="wasteKpiCards"></div>
+        <div class="card stack">
+          <div class="section-title"><span>Registrar merma o desperdicio</span></div>
+          <div class="grid-4">
+            <div class="field"><label for="wDate">Fecha</label><input id="wDate" type="date" class="input" /></div>
+            <div class="field">
+              <label for="wFlavor">Sabor</label>
+              <select id="wFlavor" class="select">
+                <option value="ajo">Ajo</option><option value="xcatik">Xcatik</option>
+                <option value="chipotle">Chipotle</option><option value="queso">Queso de bola</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wSize">Tamaño</label>
+              <select id="wSize" class="select">
+                <option value="s250">250 g</option><option value="s500">1/2 kg</option><option value="s1000">1 kg</option>
+              </select>
+            </div>
+            <div class="field"><label for="wQty">Cantidad (vasos)</label><input id="wQty" type="number" min="1" value="1" class="input" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="wReason">Motivo</label>
+              <select id="wReason" class="select">
+                <option value="no_vendido">Producto no vendido</option>
+                <option value="derrame">Derrame / accidente</option>
+                <option value="prueba">Pruebas / degustación</option>
+                <option value="otro">Otro</option>
+              </select>
+            </div>
+            <div class="field"><label for="wNote">Detalle opcional</label><input id="wNote" type="text" class="input" placeholder="Ej. Sobró de feria o prueba de receta" /></div>
+            <div class="field" style="display:flex; align-items:flex-end;"><button id="btnAddWaste" type="button" class="btn btn-danger" style="width:100%;">Registrar merma</button></div>
+          </div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Registro de mermas recientes</span></div>
+          <div id="wasteList" class="stack-sm"></div>
+        </div>
+      </div>
+      <!-- 1. LOTES Y CADUCIDAD (FIFO) + 2. CONTROL DE CALIDAD -->
+      <div id="panelInvLots" class="hidden stack">
+        <div id="lotExpiryAlertBox" class="alert alert-danger hidden"></div>
+        <div class="card stack">
+          <div class="section-title"><span>Registrar nuevo lote de producción (caducidad 14 días refrigerado)</span></div>
+          <div class="grid-4">
+            <div class="field"><label for="lotDate">Fecha elaboración</label><input id="lotDate" type="date" class="input" /></div>
+            <div class="field">
+              <label for="lotFlavor">Sabor</label>
+              <select id="lotFlavor" class="select">
+                <option value="ajo">Ajo</option><option value="xcatik">Xcatik</option>
+                <option value="chipotle">Chipotle</option><option value="queso">Queso de bola</option>
+              </select>
+            </div>
+            <div class="field"><label for="lotLiters">Litros producidos</label><input id="lotLiters" type="number" min="0.25" step="0.25" value="2" class="input" /></div>
+            <div class="field"><label for="lotTemp">Temp. refrigeración (°C)</label><input id="lotTemp" type="number" step="0.5" value="4" class="input" /></div>
+          </div>
+          <div class="row-between" style="flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; flex-wrap:wrap; gap:12px;" class="text-xs fw-bold">
+              <label><input id="qcFlavor" type="checkbox" checked /> Sabor OK</label>
+              <label><input id="qcTexture" type="checkbox" checked /> Textura OK</label>
+              <label><input id="qcSalt" type="checkbox" checked /> Sal OK</label>
+              <label><input id="qcPres" type="checkbox" checked /> Presentación OK</label>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label class="text-xs muted">Foto opcional: <input id="lotPhotoInput" type="file" accept="image/*" style="max-width:190px; font-size:11px;" /></label>
+              <button id="btnAddLot" type="button" class="btn btn-primary">Crear lote + QC</button>
+            </div>
+          </div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Historial de calidad por sabor</span></div>
+          <div id="qcFlavorSummary" class="grid-4"></div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Lotes activos (descuento automático FIFO: más viejo primero)</span></div>
+          <div id="lotsList" class="stack-sm"></div>
+        </div>
+      </div>
+      <!-- 3. PROVEEDORES Y PRECIOS HISTÓRICOS -->
+      <div id="panelInvSupp" class="hidden stack">
+        <div id="suppSpikeAlert" class="alert alert-danger hidden"></div>
+        <div class="card stack">
+          <div class="section-title"><span>Agregar o actualizar precio de proveedor</span></div>
+          <div class="grid-4">
+            <div class="field"><label for="supName">Proveedor</label><input id="supName" type="text" class="input" placeholder="Ej. Costco, Sam's, Mercado..." /></div>
+            <div class="field"><label for="supProduct">Insumo / Producto</label><input id="supProduct" type="text" class="input" placeholder="Ej. Queso Philadelphia 190g" /></div>
+            <div class="field"><label for="supPrice">Precio actual ($ MXN)</label><input id="supPrice" type="number" min="0" step="0.5" class="input" /></div>
+            <div class="field" style="display:flex; align-items:flex-end;"><button id="btnSaveSupplierPrice" type="button" class="btn btn-primary" style="width:100%;">Guardar precio</button></div>
+          </div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Comparador: dónde conviene comprar cada insumo</span></div>
+          <div id="suppComparatorList" class="stack-sm"></div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Directorio de proveedores e historial de precios</span></div>
+          <div id="suppDirectoryList" class="stack-sm"></div>
+        </div>
+      </div>
+      <!-- 4. MULTI-PUNTO -->
+      <div id="panelInvMulti" class="hidden stack">
+        <div class="card stack">
+          <div class="row-between">
+            <div class="section-title" style="margin:0;"><span>Configuración de puntos de venta / producción</span></div>
+            <select id="multiReportFilter" class="select" style="width:auto; min-height:36px;">
+              <option value="all">Reporte consolidado (Ambos)</option>
+              <option value="p1">Solo Punto 1</option>
+              <option value="p2">Solo Punto 2</option>
+            </select>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label for="mpName1">Nombre Punto 1</label><input id="mpName1" type="text" class="input" /></div>
+            <div class="field"><label for="mpName2">Nombre Punto 2</label><input id="mpName2" type="text" class="input" /></div>
+            <div class="field" style="display:flex; align-items:flex-end;"><button id="btnSaveBranchNames" type="button" class="btn btn-primary" style="width:100%;">Guardar nombres</button></div>
+          </div>
+          <div id="multiReportKpis" class="grid-4"></div>
+        </div>
+        <div class="grid-2">
+          <div class="card stack-sm">
+            <div class="section-title"><span>Inventario de producto terminado por punto (piezas 250 g)</span></div>
+            <div id="multiStockTable"></div>
+          </div>
+          <div class="card stack">
+            <div class="section-title"><span>Registrar traspaso entre puntos</span></div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="trFrom">Origen</label>
+                <select id="trFrom" class="select"><option value="p1">Punto 1</option><option value="p2">Punto 2</option></select>
+              </div>
+              <div class="field">
+                <label for="trFlavor">Sabor</label>
+                <select id="trFlavor" class="select"><option value="ajo">Ajo</option><option value="xcatik">Xcatik</option><option value="chipotle">Chipotle</option><option value="queso">Queso de bola</option></select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="trQty">Cantidad (pzas 250 g)</label><input id="trQty" type="number" min="1" value="4" class="input" /></div>
+              <div class="field" style="display:flex; align-items:flex-end;"><button id="btnDoTransfer" type="button" class="btn btn-gold" style="width:100%;">Realizar traspaso</button></div>
+            </div>
+            <div id="transfersLogList" class="stack-sm text-xs muted"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== VIEW 7: COSTOS, SIMULADOR Y PROMOCIONES ==================== -->
+    <section id="view-costos" class="view-section hidden stack">
+      <div class="seg-control">
+        <button id="costSubUnit" type="button" class="seg-btn active">Costos y ganancia</button>
+        <button id="costSubRecipe" type="button" class="seg-btn">Recetario real</button>
+        <button id="costSubSim" type="button" class="seg-btn">Simulador y equilibrio</button>
+        <button id="costSubPromos" type="button" class="seg-btn">Promos y Envíos</button>
+        <button id="costSubCash" type="button" class="seg-btn">Flujo y Ahorro</button>
+        <button id="costSubHelper" type="button" class="seg-btn">Ayudante</button>
+        <button id="costSubTax" type="button" class="seg-btn">Facturación</button>
+        <button id="costSubWholesale" type="button" class="seg-btn">Mayoreo y Eventos</button>
+        <button id="costSubRecon" type="button" class="seg-btn">Conciliación</button>
+      </div>
+      <!-- Sub 1: Unit Costs -->
+      <div id="panelCostUnit" class="stack">
+        <div class="grid-3" id="profitSummaryCards"></div>
+        <div class="grid-main">
+          <div class="card stack">
+            <div class="section-title"><span>Costos editables (MXN)</span></div>
+            <div class="grid-2" id="costsInputsGrid"></div>
+            <div class="section-title mt-2"><span>Ingredientes por litro según sabor (MXN/L)</span></div>
+            <div class="grid-2" id="flavorCostsGrid"></div>
+          </div>
+          <div class="card stack">
+            <div class="section-title"><span>Costo y margen por pieza</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Sabor</th><th>250g ($50)</th><th>1/2kg ($100)</th><th>1kg ($200)</th><th>Margen</th></tr></thead>
+                <tbody id="marginsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 1. RECETARIO Y COSTO REAL POR SABOR -->
+      <div id="panelCostRecipe" class="hidden stack">
+        <div class="card stack-sm">
+          <div class="row-between">
+            <div>
+              <div class="section-title" style="margin:0;"><span>Recetario editable por sabor (base por 1 litro)</span></div>
+              <p class="text-xs muted" style="margin:2px 0 0;">Calcula automáticamente el costo real por vaso de cada tamaño, tu margen exacto y descuenta gramos/ml del inventario.</p>
+            </div>
+            <div class="seg-control" id="recipeFlavorTabs">
+              <button type="button" class="seg-btn active" data-rf="ajo">Ajo</button>
+              <button type="button" class="seg-btn" data-rf="xcatik">Xcatik</button>
+              <button type="button" class="seg-btn" data-rf="chipotle">Chipotle</button>
+              <button type="button" class="seg-btn" data-rf="queso">Queso de bola</button>
+            </div>
+          </div>
+          <div id="recipeSummaryStrip" class="grid-4"></div>
+          <div id="recipeIngredientsList" class="stack-sm"></div>
+          <div class="card-tight stack-sm" style="background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+            <div class="fw-bold text-xs">Agregar ingrediente a esta receta</div>
+            <div class="grid-4">
+              <div class="field"><label for="recIngName">Ingrediente</label><input id="recIngName" type="text" class="input" placeholder="Ej. Sal con ajo" /></div>
+              <div class="field"><label for="recIngQty">Cant. por litro</label><input id="recIngQty" type="number" min="0" step="1" class="input" placeholder="Ej. 50" /></div>
+              <div class="field">
+                <label for="recIngUnit">Unidad</label>
+                <select id="recIngUnit" class="select"><option value="g">g</option><option value="ml">ml</option><option value="pza">pza</option></select>
+              </div>
+              <div class="field">
+                <label for="recIngProv">Proveedor</label>
+                <select id="recIngProv" class="select"><option value="super">Súper</option><option value="mercado">Mercado</option><option value="empaques">Empaques</option></select>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label for="recIngPackCost">Precio paquete ($)</label><input id="recIngPackCost" type="number" min="0" step="0.5" class="input" placeholder="Ej. 45" /></div>
+              <div class="field"><label for="recIngPackSize">Contenido paquete (g/ml/pza)</label><input id="recIngPackSize" type="number" min="1" step="1" class="input" placeholder="Ej. 500" /></div>
+              <div class="field" style="display:flex; align-items:flex-end;"><button id="btnAddRecipeIng" type="button" class="btn btn-primary" style="width:100%;">Agregar a receta</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Sub 2: Price Simulator & Break-Even -->
+      <div id="panelCostSim" class="hidden stack">
+        <div class="grid-3" id="simResultCards"></div>
+        <div class="card stack">
+          <div class="section-title"><span>Simulador interactivo de precios y punto de equilibrio</span></div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Precio simulado 250 g: <strong id="simP250Val">$50</strong></label>
+              <input id="simP250" type="range" min="35" max="90" step="1" value="50" />
+            </div>
+            <div class="field">
+              <label>Costo ingredientes promedio / L: <strong id="simIngVal">$97</strong></label>
+              <input id="simIng" type="range" min="50" max="180" step="2" value="97" />
+            </div>
+            <div class="field">
+              <label>Volumen mensual estimado (piezas de 250 g): <strong id="simVolVal">160</strong></label>
+              <input id="simVol" type="range" min="20" max="600" step="10" value="160" />
+            </div>
+            <div class="field">
+              <label for="simFixed">Gastos fijos mensuales (luz, gas, gasolina, etc. $ MXN)</label>
+              <input id="simFixed" type="number" min="0" step="100" class="input" />
+            </div>
+          </div>
+          <div id="simBreakevenBox" class="alert alert-info"></div>
+        </div>
+        <!-- 6. SIMULADOR DE ESCENARIOS (SIN TOCAR PRECIOS REALES) -->
+        <div class="card stack">
+          <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+            <div>
+              <div class="section-title" style="margin:0;">Simulador de escenarios de precio</div>
+              <p class="text-xs muted" style="margin:2px 0 0;">Estima el impacto en ventas e ingreso usando la elasticidad de tu historial, sin modificar tus precios reales.</p>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-xs btn-outline" data-scen="k220">Kilo a $220</button>
+              <button type="button" class="btn btn-xs btn-outline" data-scen="p55">250 g a $55</button>
+              <button type="button" class="btn btn-xs btn-gold" data-scen="both">Ambos ($55 / $220)</button>
+              <button type="button" class="btn btn-xs btn-outline" data-scen="reset">Base actual</button>
+            </div>
+          </div>
+          <div class="grid-4">
+            <div class="field"><label for="scP250">250 g ($)</label><input id="scP250" type="number" min="35" max="120" value="55" class="input" /></div>
+            <div class="field"><label for="scP500">1/2 kg ($)</label><input id="scP500" type="number" min="70" max="240" value="105" class="input" /></div>
+            <div class="field"><label for="scP1000">1 kg / Combo ($)</label><input id="scP1000" type="number" min="140" max="400" value="220" class="input" /></div>
+            <div class="field">
+              <label for="scElast">Elasticidad est.: <strong id="scElastVal">-0.65</strong></label>
+              <input id="scElast" type="range" min="-2.0" max="0" step="0.05" value="-0.65" />
+            </div>
+          </div>
+          <div id="scResultGrid" class="grid-3"></div>
+          <div id="scInsightLine" class="text-xs muted"></div>
+        </div>
+      </div>
+      <!-- Sub 3: Promotions -->
+      <div id="panelCostPromos" class="hidden stack">
+        <div class="card stack">
+          <div class="section-title"><span>Crear promoción con vigencia</span></div>
+          <div class="grid-3">
+            <div class="field"><label for="prName">Nombre de la promo</label><input id="prName" type="text" class="input" placeholder="Ej. Kilo combinado $180 fin de semana" /></div>
+            <div class="field">
+              <label for="prType">Tipo de beneficio</label>
+              <select id="prType" class="select">
+                <option value="combo_price">Precio especial en Kilo Combinado ($)</option>
+                <option value="percent_off">Descuento porcentual en pedido (%)</option>
+                <option value="free_ship_outer">Envío gratis fuera de periférico (4+ pzas)</option>
+              </select>
+            </div>
+            <div class="field"><label for="prVal">Valor ($ precio combo o % desc.)</label><input id="prVal" type="number" min="0" value="180" class="input" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label for="prStart">Vigente desde</label><input id="prStart" type="date" class="input" /></div>
+            <div class="field"><label for="prEnd">Vigente hasta</label><input id="prEnd" type="date" class="input" /></div>
+            <div class="field" style="display:flex; align-items:flex-end;"><button id="btnAddPromo" type="button" class="btn btn-primary" style="width:100%;">Agregar promoción</button></div>
+          </div>
+        </div>
+        <div id="promosList" class="stack-sm"></div>
+        <!-- 5. PRECIOS POR TEMPORADA ALTA (COLAPSADO POR DEFECTO) -->
+        <details class="adv-details">
+          <summary><span>Precios por temporada alta (diciembre / Reyes)</span></summary>
+          <div class="stack">
+            <p class="text-xs muted" style="margin:0;">Activa tarifas especiales solo en fechas de alta demanda sin tocar precios base ($50 / $100 / $200).</p>
+            <div class="grid-4">
+              <div class="field"><label for="spName">Nombre regla</label><input id="spName" type="text" class="input" placeholder="Ej. Temporada Diciembre y Reyes" /></div>
+              <div class="field"><label for="spStart">Desde</label><input id="spStart" type="date" class="input" /></div>
+              <div class="field"><label for="spEnd">Hasta</label><input id="spEnd" type="date" class="input" /></div>
+              <div class="field"><label for="sp250">250 g ($)</label><input id="sp250" type="number" min="40" value="55" class="input" /></div>
+            </div>
+            <div class="grid-4">
+              <div class="field"><label for="sp500">1/2 kg ($)</label><input id="sp500" type="number" min="80" value="110" class="input" /></div>
+              <div class="field"><label for="sp1000">1 kg ($)</label><input id="sp1000" type="number" min="150" value="220" class="input" /></div>
+              <div class="field"><label for="spCombo">Kilo combinado ($)</label><input id="spCombo" type="number" min="150" value="220" class="input" /></div>
+              <div class="field" style="display:flex; align-items:flex-end;"><button id="btnAddSeasonalPrice" type="button" class="btn btn-primary" style="width:100%;">Agregar regla</button></div>
+            </div>
+            <div id="seasonalPricesList" class="stack-sm"></div>
+          </div>
+        </details>
+        <!-- 8. PRECIOS POR ZONA Y ENVÍO + HISTORIAL DE CAMBIOS -->
+        <div class="card stack">
+          <div class="section-title"><span>Reglas y costo de envío por zona (cuando no aplica gratis)</span></div>
+          <p class="text-xs muted" style="margin:0;">Regla base del negocio: envío gratis en Mérida desde 3 piezas; fuera de periférico / Caucel mínimo 4 piezas. Si un pedido lleva menos, se suma automáticamente el costo de envío configurado.</p>
+          <div class="grid-4">
+            <div class="field"><label for="shipMeridaFee">Envío Mérida (&lt;3 pzas) $</label><input id="shipMeridaFee" type="number" min="0" step="5" class="input" /></div>
+            <div class="field"><label for="shipOuterFee">Envío Fuera / Caucel (&lt;4 pzas) $</label><input id="shipOuterFee" type="number" min="0" step="5" class="input" /></div>
+            <div class="field"><label for="shipChangeNote">Motivo del cambio (opcional)</label><input id="shipChangeNote" type="text" class="input" placeholder="Ej. Ajuste por gasolina" /></div>
+            <div class="field" style="display:flex; align-items:flex-end;"><button id="btnSaveShippingRules" type="button" class="btn btn-primary" style="width:100%;">Guardar tarifas</button></div>
+          </div>
+          <div class="section-title mt-2"><span>Historial de cambios de precio / envío</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha</th><th>Concepto</th><th>Antes</th><th>Ahora</th><th>Nota</th></tr></thead>
+              <tbody id="priceHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- 4. FLUJO DE EFECTIVO, CUENTAS Y META DE AHORRO -->
+      <div id="panelCostCash" class="hidden stack">
+        <div class="grid-4" id="cashFlowKpis"></div>
+        <div class="grid-2">
+          <div class="card stack">
+            <div class="section-title"><span>Saldos actuales y proyección a 30 días</span></div>
+            <div class="grid-2">
+              <div class="field"><label for="cfCashHand">Dinero en caja ($)</label><input id="cfCashHand" type="number" step="50" class="input" /></div>
+              <div class="field"><label for="cfBank">Dinero en banco ($)</label><input id="cfBank" type="number" step="50" class="input" /></div>
+              <div class="field"><label for="cfPendingTrans">Transf. por confirmar ($)</label><input id="cfPendingTrans" type="number" step="50" class="input" /></div>
+              <div class="field"><label for="cfFixed30">Gastos fijos 30 días ($)</label><input id="cfFixed30" type="number" step="100" class="input" /></div>
+            </div>
+            <button id="btnSaveCashBalances" type="button" class="btn btn-primary">Actualizar saldos</button>
+            <div id="cfProj30Box" class="alert alert-info"></div>
+          </div>
+          <div class="card stack">
+            <div class="section-title"><span>Meta de ahorro y apartado semanal</span></div>
+            <div class="grid-3">
+              <div class="field"><label for="savGoalName">Meta</label><input id="savGoalName" type="text" class="input" placeholder="Ej. Refrigerador extra" /></div>
+              <div class="field"><label for="savGoalTarget">Objetivo ($)</label><input id="savGoalTarget" type="number" step="500" class="input" /></div>
+              <div class="field"><label for="savGoalSaved">Ahorrado ($)</label><input id="savGoalSaved" type="number" step="100" class="input" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="savGoalWeeks">Semanas objetivo</label><input id="savGoalWeeks" type="number" min="1" max="104" class="input" /></div>
+              <div class="field" style="display:flex; align-items:flex-end;"><button id="btnSaveSavingsGoal" type="button" class="btn btn-gold" style="width:100%;">Guardar meta</button></div>
+            </div>
+            <div class="bar-track" style="height:14px;"><div id="savGoalBar" class="bar-fill" style="width:0%; background:var(--ok);"></div></div>
+            <div id="savGoalText" class="text-xs fw-bold"></div>
+          </div>
+        </div>
+        <div class="card stack">
+          <div class="section-title"><span>Cuentas por pagar (proveedores, renta, insumos)</span></div>
+          <div class="grid-4">
+            <div class="field"><label for="apConcept">Concepto</label><input id="apConcept" type="text" class="input" placeholder="Ej. Vasos Jaguar pedido" /></div>
+            <div class="field"><label for="apAmount">Monto ($)</label><input id="apAmount" type="number" min="1" step="10" class="input" /></div>
+            <div class="field"><label for="apDue">Vencimiento</label><input id="apDue" type="date" class="input" /></div>
+            <div class="field" style="display:flex; align-items:flex-end;"><button id="btnAddPayable" type="button" class="btn btn-danger" style="width:100%;">Agregar cuenta</button></div>
+          </div>
+          <div id="payablesList" class="stack-sm"></div>
+        </div>
+        <!-- 4. FINANZAS PERSONALES DEL NEGOCIO -->
+        <div class="card stack">
+          <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+            <div>
+              <div class="section-title" style="margin:0;">Finanzas personales vs. negocio</div>
+              <p class="text-xs muted" style="margin:2px 0 0;">Separa tu sueldo, la reinversión y tu fondo de emergencia para saber exactamente cuánto puedes retirar este mes sin afectar la operación.</p>
+            </div>
+            <span id="pfSafeWithdrawBadge" class="badge st-entregado">Retiro seguro: $0</span>
+          </div>
+          <div class="grid-4">
+            <div class="field"><label for="pfOwnerSalary">Sueldo mensual del dueño ($)</label><input id="pfOwnerSalary" type="number" min="0" step="100" class="input" /></div>
+            <div class="field"><label for="pfReinvestPct">Reinversión negocio (%)</label><input id="pfReinvestPct" type="number" min="0" max="80" step="5" class="input" /></div>
+            <div class="field"><label for="pfEmergCurrent">Fondo emergencia actual ($)</label><input id="pfEmergCurrent" type="number" min="0" step="100" class="input" /></div>
+            <div class="field"><label for="pfEmergGoal">Meta fondo emergencia ($)</label><input id="pfEmergGoal" type="number" min="500" step="500" class="input" /></div>
+          </div>
+          <div class="stack-sm">
+            <div class="row-between text-xs">
+              <span class="muted">Avance fondo de emergencia del negocio</span>
+              <strong id="pfEmergPctLabel">0%</strong>
+            </div>
+            <div class="bar-track"><div id="pfEmergBar" class="bar-fill" style="width:0%; background:var(--ok);"></div></div>
+          </div>
+          <div id="pfSafeReportBox" class="alert alert-info"></div>
+          <div class="sub-divider stack-sm">
+            <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+              <strong class="text-sm">Registrar retiro personal / sueldo del dueño</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <input id="pfDrawNote" type="text" class="input" style="width:170px;" placeholder="Ej. Sueldo quincena" />
+                <input id="pfDrawAmt" type="number" min="1" step="50" class="input" style="width:110px;" placeholder="$ monto" />
+                <button id="btnAddOwnerDraw" type="button" class="btn btn-sm btn-primary">Registrar retiro</button>
+              </div>
+            </div>
+            <div id="pfDrawsList" class="stack-sm"></div>
+          </div>
+        </div>
+      </div>
+      <!-- 5. AYUDANTE Y PAGOS -->
+      <div id="panelCostHelper" class="hidden stack">
+        <div class="grid-3" id="helperSummaryCards"></div>
+        <div class="card stack">
+          <div class="row-between">
+            <div class="section-title" style="margin:0;"><span>Registrar jornada o entregas de ayudante / repartidor</span></div>
+            <button id="btnPrintHelperCut" type="button" class="btn btn-sm btn-gold">Imprimir corte de pagos</button>
+          </div>
+          <div class="grid-4">
+            <div class="field"><label for="hpName">Nombre</label><input id="hpName" type="text" class="input" placeholder="Ej. Luis (Repartidor)" /></div>
+            <div class="field"><label for="hpDate">Fecha</label><input id="hpDate" type="date" class="input" /></div>
+            <div class="field">
+              <label for="hpMode">Esquema de pago</label>
+              <select id="hpMode" class="select">
+                <option value="entregas">Por entrega</option>
+                <option value="dia">Por día</option>
+                <option value="horas">Por hora</option>
+              </select>
+            </div>
+            <div class="field"><label for="hpQty">Cantidad (entregas/días/hrs)</label><input id="hpQty" type="number" min="0.5" step="0.5" value="1" class="input" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label for="hpRate">Tarifa unitaria ($ MXN)</label><input id="hpRate" type="number" min="1" step="5" value="30" class="input" /></div>
+            <div class="field"><label for="hpNote">Nota</label><input id="hpNote" type="text" class="input" placeholder="Ej. Ruta norte y Caucel" /></div>
+            <div class="field" style="display:flex; align-items:flex-end;"><button id="btnAddHelperLog" type="button" class="btn btn-primary" style="width:100%;">Registrar pago</button></div>
+          </div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Registros de la semana</span></div>
+          <div id="helperLogsList" class="stack-sm"></div>
+        </div>
+      </div>
+      <!-- 6. IMPUESTOS Y FACTURACIÓN (SIMPLE) -->
+      <div id="panelCostTax" class="hidden stack">
+        <div class="alert alert-warn">
+          <span><strong>Control interno:</strong> Este resumen sirve únicamente para organización interna y facilitar datos a tu contador. No sustituye asesoría fiscal ni emite CFDIs ante el SAT.</span>
+        </div>
+        <div class="row-between">
+          <div class="field" style="max-width:200px;"><label for="taxMonthFilter">Mes a consultar</label><input id="taxMonthFilter" type="month" class="input" /></div>
+          <button id="btnExportTaxCSV" type="button" class="btn btn-sm btn-primary">Exportar resumen para contador (CSV)</button>
+        </div>
+        <div class="grid-4" id="taxKpis"></div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Ventas del mes (facturables vs. no facturables)</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha</th><th>Cliente</th><th>RFC / Razón social</th><th>Tipo</th><th>Total</th><th>Acción</th></tr></thead>
+              <tbody id="taxOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- 1. MAYOREO Y EVENTOS -->
+      <div id="panelCostWholesale" class="hidden stack">
+        <div class="card stack">
+          <div class="section-title"><span>Cotizador para fiestas y eventos</span></div>
+          <div class="grid-4">
+            <div class="field"><label for="evGuests">Número de invitados</label><input id="evGuests" type="number" min="5" value="40" class="input" /></div>
+            <div class="field"><label for="evPerGuest">Piezas 250 g / persona</label><input id="evPerGuest" type="number" min="0.1" step="0.1" value="0.5" class="input" /></div>
+            <div class="field"><label for="evUnitPrice">Precio mayoreo 250 g ($)</label><input id="evUnitPrice" type="number" min="25" step="1" value="42" class="input" /></div>
+            <div class="field"><label for="evDepositPct">Anticipo requerido (%)</label><input id="evDepositPct" type="number" min="10" max="100" step="5" value="50" class="input" /></div>
+          </div>
+          <div id="evQuoteSummary" class="grid-4"></div>
+          <div class="row-between" style="justify-content:flex-end; gap:8px;">
+            <button id="btnCopyEventQuote" type="button" class="btn btn-sm btn-wa">Copiar cotización WA</button>
+            <button id="btnEventToOrder" type="button" class="btn btn-sm btn-primary">Convertir en pedido de hoy</button>
+          </div>
+        </div>
+        <div class="card stack">
+          <div class="section-title"><span>Negocios revendedores (cafeterías, tiendas) — precios especiales y crédito</span></div>
+          <div class="grid-4">
+            <div class="field"><label for="b2bName">Negocio</label><input id="b2bName" type="text" class="input" placeholder="Ej. Café Montejo" /></div>
+            <div class="field"><label for="b2bPrice">Precio especial 250 g ($)</label><input id="b2bPrice" type="number" min="25" value="40" class="input" /></div>
+            <div class="field"><label for="b2bMin">Mínimo de compra (pzas)</label><input id="b2bMin" type="number" min="4" value="12" class="input" /></div>
+            <div class="field"><label for="b2bCreditDays">Crédito (días)</label><input id="b2bCreditDays" type="number" min="0" value="7" class="input" /></div>
+          </div>
+          <div class="row-between">
+            <input id="b2bBalance" type="number" min="0" value="0" class="input" style="max-width:220px;" placeholder="Saldo en crédito actual ($)" />
+            <button id="btnAddB2B" type="button" class="btn btn-primary">Guardar negocio revendedor</button>
+          </div>
+          <div id="b2bList" class="stack-sm"></div>
+        </div>
+      </div>
+      <!-- 3. PAGOS, LINKS DE COBRO Y CONCILIACIÓN -->
+      <div id="panelCostRecon" class="hidden stack">
+        <div id="reconDiffAlert" class="alert hidden"></div>
+        <div class="grid-3" id="reconKpis"></div>
+        <div class="card stack">
+          <div class="section-title"><span>Registrar transferencia o cobro por link recibido en banco</span></div>
+          <div class="grid-4">
+            <div class="field"><label for="recDate">Fecha</label><input id="recDate" type="date" class="input" /></div>
+            <div class="field"><label for="recRef">Cliente / Referencia</label><input id="recRef" type="text" class="input" placeholder="Ej. Ana López SPEI" /></div>
+            <div class="field"><label for="recAmount">Monto recibido ($)</label><input id="recAmount" type="number" min="1" step="1" class="input" /></div>
+            <div class="field" style="display:flex; align-items:flex-end;"><button id="btnAddReconTx" type="button" class="btn btn-primary" style="width:100%;">Registrar abono</button></div>
+          </div>
+          <div id="reconTxList" class="stack-sm"></div>
+        </div>
+        <!-- 5. CRUCE AUTOMÁTICO DE PAGOS VS PEDIDOS -->
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <div class="section-title" style="margin:0;">Cruce automático contra pedidos</div>
+              <p class="text-xs muted" style="margin:2px 0 0;">Detecta pagos sin pedido, pedidos sin pago y diferencias de importe automáticamente.</p>
+            </div>
+            <button id="btnRunAutoRecon" type="button" class="btn btn-xs btn-outline">Recalcular cruce</button>
+          </div>
+          <div id="reconAutoMatchWrap" class="stack"></div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== VIEW 8: CLIENTES, LEALTAD Y ENCUESTAS ==================== -->
+    <section id="view-clientes" class="view-section hidden stack">
+      <div class="seg-control">
+        <button id="cliSubDir" type="button" class="seg-btn active">Directorio y Lealtad</button>
+        <button id="cliSubSurveys" type="button" class="seg-btn">Encuestas post-entrega</button>
+        <button id="cliSubTpl" type="button" class="seg-btn">Plantillas WA</button>
+        <button id="cliSubCamp" type="button" class="seg-btn">Campañas</button>
+      </div>
+      <div id="panelCliDir" class="stack">
+        <!-- 5. CONFIGURACIÓN LEALTAD Y REFERIDOS -->
+        <div class="card stack-sm">
+          <div class="section-title"><span>Tarjeta de sellos y programa de referidos</span></div>
+          <div class="grid-4">
+            <div class="field"><label for="loyStampsGoal">Sellos para 1 dip 250 g gratis</label><input id="loyStampsGoal" type="number" min="2" max="20" class="input" /></div>
+            <div class="field"><label for="loyRefBenefit">Beneficio para quien refiere</label><input id="loyRefBenefit" type="text" class="input" /></div>
+            <div class="field"><label for="loyNewBenefit">Beneficio para cliente referido</label><input id="loyNewBenefit" type="text" class="input" /></div>
+            <div class="field" style="display:flex; align-items:flex-end;"><button id="btnSaveLoyaltyCfg" type="button" class="btn btn-primary" style="width:100%;">Guardar programa</button></div>
+          </div>
+          <div class="card-tight" style="background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+            <div class="grid-3">
+              <div class="field"><label for="refUseCode">Registrar código de referido usado</label><input id="refUseCode" type="text" class="input" placeholder="Ej. CONCHY-ANA23" /></div>
+              <div class="field"><label for="refNewClientName">Nombre del nuevo cliente</label><input id="refNewClientName" type="text" class="input" placeholder="Ej. Patricia Pool" /></div>
+              <div class="field" style="display:flex; align-items:flex-end;"><button id="btnRegisterReferral" type="button" class="btn btn-gold" style="width:100%;">Aplicar referido</button></div>
+            </div>
+            <div id="referralsLog" class="text-xs muted mt-2"></div>
+          </div>
+        </div>
+        <!-- 4. CRM SEGMENTACIÓN Y REACTIVACIÓN -->
+        <div class="card stack-sm">
+          <div class="row-between">
+            <div class="seg-control" id="crmSegmentTabs">
+              <button type="button" class="seg-btn active" data-crm="all">Todos</button>
+              <button type="button" class="seg-btn" data-crm="vip">VIP</button>
+              <button type="button" class="seg-btn" data-crm="freq">Frecuentes</button>
+              <button type="button" class="seg-btn" data-crm="new">Nuevos</button>
+              <button type="button" class="seg-btn" data-crm="dormant">Dormidos (+30d)</button>
+            </div>
+            <span id="crmReactivationStats" class="badge st-entregado">Respuestas reactivación: 0</span>
+          </div>
+          <div class="field">
+            <label for="crmQuickReactTpl">Plantilla rápida de reactivación WhatsApp (editable, usa {nombre} y {sabores})</label>
+            <input id="crmQuickReactTpl" type="text" class="input" style="min-height:36px; font-size:12px;" />
+          </div>
+        </div>
+        <div class="row-between">
+          <input id="clientSearch" type="text" class="input" placeholder="Buscar por nombre, WhatsApp o colonia..." style="max-width:360px;" />
+          <button id="btnFilterInactive" type="button" class="btn btn-sm btn-outline">Ver dormidos (+30 días)</button>
+        </div>
+        <div id="clientsList" class="grid-2"></div>
+      </div>
+      <!-- 6. ENCUESTA POST-ENTREGA -->
+      <div id="panelCliSurveys" class="hidden stack">
+        <div class="grid-4" id="surveyFlavorCards"></div>
+        <div class="card stack">
+          <div class="section-title"><span>Registrar respuesta de encuesta post-entrega</span></div>
+          <div class="grid-4">
+            <div class="field"><label for="svClient">Cliente</label><input id="svClient" type="text" class="input" placeholder="Nombre del cliente" /></div>
+            <div class="field">
+              <label for="svFlavor">Sabor favorito</label>
+              <select id="svFlavor" class="select">
+                <option value="ajo">Ajo</option><option value="xcatik">Xcatik</option>
+                <option value="chipotle">Chipotle</option><option value="queso">Queso de bola</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="svRating">Calificación (1 a 5)</label>
+              <select id="svRating" class="select">
+                <option value="5">5 — Excelente</option><option value="4">4 — Muy bueno</option>
+                <option value="3">3 — Bueno</option><option value="2">2 — Regular</option><option value="1">1 — Mejorar</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="svReorder">¿Volvería a pedir?</label>
+              <select id="svReorder" class="select"><option value="si">Sí, seguro</option><option value="no">No por ahora</option></select>
+            </div>
+          </div>
+          <div class="row-between">
+            <input id="svComment" type="text" class="input" placeholder="Comentario del cliente (opcional)" style="flex:1;" />
+            <button id="btnAddSurvey" type="button" class="btn btn-primary">Guardar encuesta</button>
+          </div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Respuestas registradas</span></div>
+          <div id="surveysList" class="stack-sm"></div>
+        </div>
+      </div>
+      <!-- 6. PLANTILLAS DE MENSAJES AVANZADAS -->
+      <div id="panelCliTpl" class="hidden stack">
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <div class="section-title" style="margin:0;"><span>Biblioteca editable de plantillas WhatsApp</span></div>
+              <p class="text-xs muted" style="margin:2px 0 0;">Variables automáticas: <code>{nombre}</code>, <code>{sabores}</code>, <code>{total}</code>, <code>{fecha}</code>, <code>{hora}</code>. Tono corto y cortés ("Para servirle" como vendedor).</p>
+            </div>
+            <button id="btnResetTemplates" type="button" class="btn btn-xs btn-outline">Restaurar predeterminadas</button>
+          </div>
+          <div id="templatesEditorList" class="stack"></div>
+        </div>
+      </div>
+      <!-- 1. CAMPAÑAS Y REACTIVACIÓN -->
+      <div id="panelCliCamp" class="hidden stack">
+        <div class="card stack">
+          <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+            <div>
+              <div class="section-title" style="margin:0;">Campañas y reactivación de clientes</div>
+              <p class="text-xs muted" style="margin:2px 0 0;">Usa variables <code>{nombre}</code>, <code>{fecha}</code> y <code>{cierre}</code>. Genera mensajes listos para WhatsApp o Messenger.</p>
+            </div>
+            <button id="btnSaveCampaignHist" type="button" class="btn btn-sm btn-primary">Guardar campaña en historial</button>
+          </div>
+          <div class="grid-4">
+            <div class="field">
+              <label for="campName">Nombre de campaña</label>
+              <input id="campName" type="text" class="input" value="Reactivación Dips" />
+            </div>
+            <div class="field">
+              <label for="campSegment">Segmento</label>
+              <select id="campSegment" class="select">
+                <option value="bought">Ya compraron antes</option>
+                <option value="missed">No alcanzaron por cierre / espera</option>
+                <option value="dormant">Dormidos (30+ días sin pedir)</option>
+                <option value="zone">Por zona / colonia</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="campZoneFilter">Zona / colonia (si aplica)</label>
+              <input id="campZoneFilter" type="text" class="input" placeholder="Ej. Chenkú, Pensiones, Caucel" />
+            </div>
+            <div class="field">
+              <label for="campDateVar">Fecha entrega ({fecha})</label>
+              <input id="campDateVar" type="date" class="input" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="campCloseVar">Cierre de pedidos ({cierre})</label>
+              <input id="campCloseVar" type="text" class="input" placeholder="Ej. martes 29 dic a las 8 pm" />
+            </div>
+            <div class="field">
+              <label for="campTplPreset">Plantilla rápida</label>
+              <select id="campTplPreset" class="select">
+                <option value="custom">Mensaje actual</option>
+                <option value="react">Reactivación cariñosa</option>
+                <option value="missed">Para quienes no alcanzaron</option>
+                <option value="season">Apertura de temporada</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="campMsgTpl">Mensaje personalizado ({nombre}, {fecha}, {cierre})</label>
+            <textarea id="campMsgTpl" class="textarea" style="min-height:76px;">¡Hola {nombre}! 😃 Ya abrimos pedidos de Dips de Doña Conchy (ajo, xcatik, chipotle y queso de bola, con pan tostado incluido) para entregar el {fecha}. Cerramos pedidos el {cierre}. ¿Te apartamos los tuyos? Para servirle. 💛</textarea>
+          </div>
+          <div class="row-between">
+            <div id="campLiveStats" class="text-xs fw-bold muted">0 en lista · 0 enviados · 0 respuestas · 0 pedidos ($0)</div>
+            <button id="btnGenCampList" type="button" class="btn btn-sm btn-gold">Generar lista personalizada</button>
+          </div>
+          <div id="campTargetList" class="stack-sm"></div>
+        </div>
+        <div class="card stack-sm">
+          <div class="section-title"><span>Historial de campañas</span></div>
+          <div id="campHistoryList" class="stack-sm"></div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== VIEW 9: CATÁLOGO PÚBLICO Y QR ==================== -->
+    <section id="view-catalogo" class="view-section hidden stack">
+      <div class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <div class="section-title" style="margin:0;"><span>Disponibilidad de sabores hoy (control del panel)</span></div>
+            <p class="text-xs muted" style="margin:2px 0 0;">Marca si algún sabor se agotó hoy; el catálogo público y el mensaje de WhatsApp se actualizan al instante.</p>
+          </div>
+          <button id="btnCopyCatalogWA" type="button" class="btn btn-sm btn-wa">Copiar catálogo para WA</button>
+        </div>
+        <div id="catalogAvailToggles" class="grid-4"></div>
+      </div>
+      <div class="grid-main">
+        <!-- Public Menu Preview -->
+        <div class="catalog-hero stack">
+          <div class="row-between">
+            <div>
+              <span class="badge" style="background:#C59B43; color:#2E0C14;">CATÁLOGO PÚBLICO</span>
+              <h2 style="margin:6px 0 2px; font-size:22px;">Dips de Doña Conchy</h2>
+              <p class="text-xs" style="margin:0; color:#F3E2B8;">¡Hecho con amor para ti! · De mi familia para tu familia</p>
+            </div>
+            <div class="brand-badge" style="width:46px; height:46px; font-size:16px;">DC</div>
+          </div>
+          <div class="text-xs" style="color:#F3E2B8;">
+            Zona: <strong>Chenkú, Mérida</strong> · Horario: Lunes a domingo, 8:00 am – 10:00 pm · Todos incluyen pan tostado
+          </div>
+          <div id="publicCatalogFlavors" class="grid-2" style="color:var(--text);"></div>
+          <div class="card-tight" style="background:rgba(255,255,255,0.1); border-radius:12px; font-size:12px; color:#FFF;">
+            <strong>Precios:</strong> 250 g $50 · 1/2 kg $100 · 1 kg $200 · <strong>Kilo combinado surtido (4 sabores): $200</strong><br/>
+            <strong>Envíos:</strong> Gratis en Mérida desde 3 piezas ($150). Fuera de periférico / Caucel mínimo 4 piezas (envío gratis). Recogida en Chenkú (dirección exacta solo por mensaje privado).
+          </div>
+          <a id="btnPublicCatalogWaOrder" href="#" target="_blank" rel="noopener" class="btn btn-wa" style="width:100%; font-size:15px;">Pedir por WhatsApp · __DISPLAY__</a>
+        </div>
+        <!-- Offline Scannable QR Generator for Packaging -->
+        <div class="card stack" style="align-items:center; text-align:center;">
+          <div class="section-title" style="width:100%;"><span>Código QR para empaques (100% offline)</span></div>
+          <p class="text-xs muted" style="margin:0;">Escaneable directo al WhatsApp de pedidos __DISPLAY__. Imprímelo para pegar en tus vasos o bolsas.</p>
+          <div class="qr-box">
+            <canvas id="qrCanvas" width="210" height="210" style="width:210px; height:210px; image-rendering:pixelated;"></canvas>
+            <div style="font-weight:800; font-size:12px; color:#5C1A28;">Dips de Doña Conchy</div>
+            <div style="font-size:10px; color:#5E4B45;">Escanea y pide por WhatsApp · __DISPLAY__</div>
+            <div style="font-size:10px; color:#5E4B45;">Chenkú, Mérida</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%;">
+            <button id="btnDownloadQR" type="button" class="btn btn-sm btn-primary">Descargar QR PNG</button>
+            <button id="btnPrintQRSheet" type="button" class="btn btn-sm btn-gold">Imprimir hoja de QRs (12)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- 5. BARRA INFERIOR FIJA EN CELULAR (MAX 2 TOQUES) -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav no-print" aria-label="Navegación rápida móvil">
+    <button type="button" class="mb-tab active" data-mbview="hoy" data-group="hoy">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M5 12a7 7 0 0 0 14 0"/><path d="M8 6h8"/></svg>Hoy
+    </button>
+    <button type="button" class="mb-tab" data-mbview="ruta" data-group="agenda">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>Agenda
+    </button>
+    <button type="button" class="mb-tab" data-mbview="inventario" data-group="inventario">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Inventario
+    </button>
+    <button type="button" class="mb-tab" data-mbview="costos" data-group="finanzas">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Finanzas
+    </button>
+    <button type="button" class="mb-tab" data-mbview="clientes" data-group="clientes">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Clientes
+    </button>
+  </nav>
+  <footer class="container no-print" style="padding:14px 14px 30px; text-align:center; font-size:12px; color:var(--muted);">
+    Dips de Doña Conchy · ¡Hecho con amor para ti! · De mi familia para tu familia · Chenkú, Mérida · WhatsApp __DISPLAY__
+  </footer>
+  <script src="settings.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

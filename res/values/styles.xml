@@ -1,0 +1,9 @@
+<resources>
+    <style name="DipsTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#601C31</item>
+        <item name="android:statusBarColor">#601C31</item>
+        <item name="android:navigationBarColor">#601C31</item>
+        <item name="android:colorAccent">#8B324B</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

@@ -1,0 +1,111 @@
+body{--ink:var(--text);--accent:var(--vino);font-variant-numeric:tabular-nums}
+html{scroll-padding-top:100px;scroll-padding-bottom:80px}
+button,summary,a{touch-action:manipulation}
+.topbar{background:#601c31;border:0;box-shadow:none;z-index:96}
+.topbar .brand-badge{background:transparent;width:36px;height:36px}
+.brand-badge svg{width:100%}
+.topbar .brand h1{font:700 20px/1.2 Georgia,serif;letter-spacing:-.45px}
+.topbar .brand p{display:block;letter-spacing:.09em;font-size:10px;text-transform:uppercase}
+.global-search-input{border-radius:12px;min-height:39px;padding:6px 14px;background:#ffffff17;border:1px solid #ffffff38;color:#fff;font-size:14px}
+.global-search-input::placeholder{color:#f6e6ec}
+.global-search-input:focus{background:var(--surface);color:var(--text)}
+.global-search-input:focus::placeholder{color:var(--muted)}
+.global-search-drop,.more-popover,.silent-alerts-popover{color:var(--text);max-height:57vh;overflow:auto;overscroll-behavior:contain}
+.more-popover .more-item{min-height:43px;flex-shrink:0}
+.dateLine{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:1px 0 12px}
+#dateTitle{font-size:20px;font-weight:750;letter-spacing:-.6px}
+#dateTitle::first-letter{text-transform:uppercase}
+#todayJump{padding:0 9px;font-size:12px;min-height:38px;margin-left:auto}
+#activeDate{font-size:13px;max-width:146px}
+#dailyPulseBar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-radius:16px;background:var(--surface);padding:16px 0;border:1px solid var(--border);margin:0 0 14px}
+#dailyPulseBar>*{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:none;font-family:inherit;border:0;padding:0;color:var(--text)}
+#dailyPulseBar>*+*{border-left:1px solid var(--border)}
+#dailyPulseBar span{font-weight:500;font-size:clamp(11px,2.9vw,14px);color:var(--muted)}
+#dailyPulseBar strong{font-size:clamp(17px,4.7vw,24px);letter-spacing:-.5px;overflow-wrap:anywhere;max-width:100%}
+#dailyPulseBar>:first-child strong,#dailyPulseBar small{color:var(--accent)}
+#hoyAlertsStack:empty{display:none}
+#dayTools .btn{min-height:44px;white-space:nowrap}
+#pasteWA{color:var(--ok);background:var(--surface);font-size:13px}
+#btnToggleNewOrder{font-size:15px}
+#filters{display:flex;gap:6px}
+#filters button{font-size:12px;background:none;color:var(--muted);border:1px solid var(--border);border-radius:20px;min-height:38px;flex:auto;font-weight:600}
+#filters button.active,.mb-tab.active{background:var(--vino-soft);color:var(--accent)}
+.emptyArt{width:92px;margin:0 auto 12px;color:var(--accent)}
+#ordersList b{display:block;font-size:16px;color:var(--text);margin-bottom:6px}
+#ordersList .order-item{overflow-wrap:anywhere}
+.order-item.done-dim{opacity:.86}
+.inline-qty-btn{min-width:34px;min-height:34px}
+.inline-qty-chip{font-size:12px}
+.order-actions-row .btn,.more-item,.stepper-btn{min-height:40px}
+#newOrderDrawer,#importerWrap,#voiceCmdDrawer,#outFlavors{scroll-margin-top:12px}
+#newOrderDrawer>.row-between:last-child{position:sticky;bottom:0;padding:10px 0;background:var(--surface);z-index:5}
+#newOrderDrawer .stepper-btn{min-width:36px}
+#storageNotice{position:sticky;top:0;z-index:99}
+#confirmModal{z-index:240}
+.toast{z-index:300}
+#qrCanvas{max-width:100%;height:auto}
+:root[data-theme=dark] body{--accent:#ffbbca}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body{--accent:#ffbbca}}
+@media (max-width:768px){
+  html{scroll-padding-top:8px}
+  .topbar{position:relative}
+  .topbar-inner{display:grid;grid-template-columns:1fr auto;padding:10px 14px 13px;gap:11px 4px}
+  .topbar .brand{gap:7px}
+  .topbar-actions{gap:5px}
+  .topbar-actions .btn{padding:0;min-height:38px;width:38px}
+  #topbarMoreMenu>summary{width:50px;font-size:12px}
+  #autosaveStatus{display:none}
+  #btnUndo{font-size:0;gap:0}
+  .global-search-wrap{grid-column:1/-1;width:100%;margin:0;max-width:none!important}
+  .silent-alerts-popover{position:fixed;top:58px;right:10px;width:calc(100vw - 20px)}
+  .more-popover{min-width:min(270px,90vw)}
+  #dayTools>div{width:100%}
+  #dayTools .seg-control{width:100%;padding:4px;border-radius:12px}
+  #dayTools .seg-btn{flex:1;min-height:39px}
+  #dayTools .seg-btn.active{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px #48220d21}
+  #dayTools .btn{padding:0 10px}
+  #btnToggleNewOrder{flex:1}
+  .stack,.grid-main{gap:14px}
+  .stack,.stack-sm,.grid-main>*,.grid-2>*,.grid-3>*,.card,.field,.modal-box,.sizes-3>*{min-width:0}
+  .sizes-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #orderFormFlavors .card-tight,#seasonFormFlavors .card-tight{padding:8px 4px}
+  .mb-tab{min-height:50px;font-size:11px;gap:5px}
+  .mb-tab .ico{width:20px;height:20px}
+  .toast{bottom:76px}
+  #newOrderDrawer>.row-between:last-child{bottom:62px}
+  .sub-nav-inner,.seg-control{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .sub-nav-btn,.seg-btn{white-space:nowrap;flex-shrink:0;min-height:40px}
+  .modal-backdrop{padding:9px}
+  .modal-box{max-width:100%;max-height:94vh;padding:14px}
+  .kitchen-grid{grid-template-columns:1fr}
+  .row-between{flex-wrap:wrap}
+  .view-section{overflow-wrap:anywhere}
+  .nav-wrap{display:none}
+  main.container{padding-bottom:32px!important}
+  .card-more-menu .more-popover,#hoyMoreMenu .more-popover{position:fixed;left:12px;right:12px;bottom:74px;top:auto;z-index:101;max-width:none;box-shadow:0 0 0 100vmax #170b1260}
+}
+@media(max-width:380px){
+  .topbar .brand h1{font-size:16px}
+  .topbar .brand-badge{width:28px}
+  .topbar-inner{padding-inline:10px}
+  #dayTools .btn{font-size:12px;padding:0 7px}
+  .sizes-3>div{padding:3px 0!important}
+  #newOrderDrawer .stepper-btn{min-width:27px}
+  #dateTitle{font-size:16px}
+  .topbar-actions .btn{width:33px}
+}
+@media(max-width:350px){
+  .sizes-3{grid-template-columns:1fr}
+  .topbar .brand-badge{display:none}
+}
+@media print{
+  #dayTools,#filters,.mobile-bottom-nav,.sub-nav-bar,.dateLine,.toast{display:none!important}
+}
+.modal-backdrop{z-index:180}
+#qrLabelDetailModal{z-index:190}
+#pinOverlay{z-index:270}
+#posOverlay .pos-grid>*{min-width:0}
+#posFlavorButtons>div{grid-template-columns:minmax(76px,1.4fr) repeat(3,minmax(0,1fr))!important}
+.pos-btn{padding:6px 2px}
+.toast{pointer-events:none}
+.toast button{pointer-events:auto}
